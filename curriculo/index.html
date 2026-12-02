@@ -441,7 +441,7 @@
       });
     }).then(function (r) {
       if (window.fbq) fbq('track', 'Lead', { content_name: 'Criação de Currículo' });
-      telaFinal(d, r.pix || null);
+      telaFinal(d, r.pix || null, !!r.pago);
     }).catch(function () {
       erro.innerHTML = 'Não conseguimos enviar agora. Confira a internet e tente de novo, ou <a href="' +
         linkWhats('Olá! Quero fazer o pedido da Criação de Currículo. Meu nome é ' + d.nome + '.') + '">fale com a gente no WhatsApp</a>.';
@@ -451,9 +451,22 @@
   });
 
   var codigoFinal = '';
-  function telaFinal(d, pixMP) {
+  function telaFinal(d, pixMP, jaPago) {
     form.hidden = true;
     $('final-titulo').textContent = 'Pedido recebido, ' + d.nome.split(' ')[0] + '!';
+    if (jaPago) {
+      // O currículo já estava pago (fechou junto com a mentoria): nada de Pix nesta tela.
+      $('final-intro').textContent = 'O seu currículo já está pago ✅ Não precisa pagar nada. A sua foto chegou e o seu CV fica pronto em até 3 dias úteis.';
+      $('depois-texto').closest('.pagto').querySelector('.titulo span').textContent = 'Certificados';
+      $('pix-codigo').closest('.pagto').hidden = true;
+      $('depois-texto').textContent = 'Tem certificados (STCW, ENG1, cursos)? Mande no WhatsApp que a equipe coloca no seu CV.';
+      $('depois-botao').textContent = 'Enviar certificados';
+      $('link-envio').href = linkWhats('Olá! Fiz o pedido da Criação de Currículo (modelo ' + d.modelo + '). Meu nome é ' + d.nome + '. Seguem os meus certificados.');
+      $('link-cartao').closest('.nota').hidden = true;
+      $('final').hidden = false;
+      $('pedido').scrollIntoView({ block: 'start' });
+      return;
+    }
     codigoFinal = pixMP ? pixMP.copiaCola : codigoPix();
     if (pixMP) {
       // Pix do Mercado Pago: confirma sozinho, não precisa de comprovante.
