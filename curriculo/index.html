@@ -176,9 +176,9 @@
     <h2>Como funciona</h2>
     <ol class="passos">
       <li><div><b>Preenche o formulário abaixo</b><span>Em português mesmo: experiências, cursos, idiomas e o cargo que você quer.</span></div></li>
-      <li><div><b id="passo-preco">Manda a sua foto e paga R$ 197 no Pix</b><span>A foto vai aqui no formulário. Quando o Pix cair, você recebe a confirmação por e-mail e WhatsApp, sem precisar mandar comprovante.</span></div></li>
+      <li><div><b id="passo-preco">Manda a sua foto e paga R$ 197 no Pix</b><span id="passo-preco-texto">A foto vai aqui no formulário. Quando o Pix cair, você recebe a confirmação por e-mail e WhatsApp, sem precisar mandar comprovante.</span></div></li>
       <li><div><b>A equipe escreve e monta</b><span>Perfil, experiências reescritas com as palavras que Captains e Chief Stewardesses procuram, tudo em inglês.</span></div></li>
-      <li><div><b>Você recebe o CV pronto</b><span>Em PDF e em arquivo editável, em até 3 dias úteis depois do Pix e da foto, com uma rodada de ajustes.</span></div></li>
+      <li><div><b>Você recebe o CV pronto</b><span id="passo-prazo">Em PDF e em arquivo editável, em até 3 dias úteis depois do Pix e da foto, com uma rodada de ajustes.</span></div></li>
     </ol>
   </section>
 
@@ -307,7 +307,7 @@
       <div class="armadilha" aria-hidden="true"><label for="site">Não preencha</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
       <label class="aceite">
         <input type="checkbox" id="aceite">
-        <span>Entendi que o prazo de 3 dias úteis começa depois do Pix e da foto, que tenho uma rodada de ajustes e autorizo a equipe Vida a Bordo de Yachts a me chamar no WhatsApp e por e-mail.</span>
+        <span id="aceite-texto">Entendi que o prazo de 3 dias úteis começa depois do Pix e da foto, que tenho uma rodada de ajustes e autorizo a equipe Vida a Bordo de Yachts a me chamar no WhatsApp e por e-mail.</span>
       </label>
       <button class="btn btn-navy" type="submit" id="enviar">Enviar e ir para o pagamento</button>
       <p class="msg-erro" id="erro" role="alert"></p>
@@ -367,6 +367,19 @@
     $('selo-preco').textContent = 'Aluno da mentoria: R$ 129 · entrega em até 3 dias úteis';
     $('passo-preco').textContent = 'Manda a sua foto e paga R$ 129 no Pix (valor de aluno)';
     $('valor-pix').textContent = 'R$ 129,00';
+  }
+
+  // Link de quem comprou o currículo junto com a mentoria (?mentoria=1): sem preço e sem Pix em nenhum lugar.
+  var INCLUSO = params.get('mentoria') === '1';
+  var TEXTO_BOTAO = INCLUSO ? 'Enviar o meu pedido' : 'Enviar e ir para o pagamento';
+  if (INCLUSO) {
+    ALUNO = false;
+    $('selo-preco').textContent = 'Incluso na sua mentoria · entrega em até 3 dias úteis';
+    $('passo-preco').textContent = 'Manda a sua foto';
+    $('passo-preco-texto').textContent = 'A foto vai aqui no formulário. O seu currículo já faz parte da sua compra com a mentoria.';
+    $('passo-prazo').textContent = 'Em PDF e em arquivo editável, em até 3 dias úteis depois da foto, com uma rodada de ajustes.';
+    $('aceite-texto').textContent = 'Entendi que o prazo de 3 dias úteis começa depois que a foto chegar, que tenho uma rodada de ajustes e autorizo a equipe Vida a Bordo de Yachts a me chamar no WhatsApp e por e-mail.';
+    $('enviar').textContent = TEXTO_BOTAO;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -465,7 +478,7 @@
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({}, d, { tipo: 'curriculo', material: 'Criação de Currículo', origem: ALUNO ? 'Material de Apoio (aluno)' : origem, aluno: ALUNO ? '1' : '', pagina: location.href, foto: fotoDados, cv_atual: cvDados, cv_atual_nome: cvNome }))
+      body: JSON.stringify(Object.assign({}, d, { tipo: 'curriculo', material: 'Criação de Currículo', origem: INCLUSO ? 'Mentoria (currículo incluso)' : ALUNO ? 'Material de Apoio (aluno)' : origem, aluno: ALUNO ? '1' : '', incluso: INCLUSO ? '1' : '', pagina: location.href, foto: fotoDados, cv_atual: cvDados, cv_atual_nome: cvNome }))
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok && !j.pix) throw new Error(j.erro || r.status);
@@ -473,12 +486,12 @@
       });
     }).then(function (r) {
       if (window.fbq) fbq('track', 'Lead', { content_name: 'Criação de Currículo' });
-      telaFinal(d, r.pix || null, !!r.pago);
+      telaFinal(d, INCLUSO ? null : r.pix || null, INCLUSO || !!r.pago);
     }).catch(function () {
       erro.innerHTML = 'Não conseguimos enviar agora. Confira a internet e tente de novo, ou <a href="' +
         linkWhats('Olá! Quero fazer o pedido da Criação de Currículo. Meu nome é ' + d.nome + '.') + '">fale com a gente no WhatsApp</a>.';
       botao.disabled = false;
-      botao.textContent = 'Enviar e ir para o pagamento';
+      botao.textContent = TEXTO_BOTAO;
     });
   });
 
@@ -488,7 +501,9 @@
     $('final-titulo').textContent = 'Pedido recebido, ' + d.nome.split(' ')[0] + '!';
     if (jaPago) {
       // O currículo já estava pago (fechou junto com a mentoria): nada de Pix nesta tela.
-      $('final-intro').textContent = 'O seu currículo já está pago ✅ Não precisa pagar nada. A sua foto chegou e o seu CV fica pronto em até 3 dias úteis.';
+      $('final-intro').textContent = INCLUSO
+        ? 'Tudo certo ✅ O seu currículo faz parte da sua compra com a mentoria, não precisa pagar nada. A sua foto chegou e o seu CV fica pronto em até 3 dias úteis.'
+        : 'O seu currículo já está pago ✅ Não precisa pagar nada. A sua foto chegou e o seu CV fica pronto em até 3 dias úteis.';
       $('depois-texto').closest('.pagto').querySelector('.titulo span').textContent = 'Certificados';
       $('pix-codigo').closest('.pagto').hidden = true;
       $('depois-texto').textContent = 'Tem certificados (STCW, ENG1, cursos)? Mande no WhatsApp que a equipe coloca no seu CV.';
