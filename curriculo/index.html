@@ -78,6 +78,13 @@
   .modelos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .modelos figure { margin: 0; }
   .modelos img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #dde1e7; box-shadow: 0 6px 16px rgba(0,36,69,.10); }
+  .modelo-escolher { display: block; width: 100%; margin: 0; padding: 6px; background: none; border: 2px solid transparent; border-radius: 10px; font: inherit; cursor: pointer; text-align: center; }
+  .modelo-escolher:hover img { box-shadow: 0 8px 22px rgba(0,36,69,.22); }
+  .modelo-escolher .legenda { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-top: 8px; }
+  .modelo-escolher .escolher { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--navy); border: 1.5px solid #c9d1db; border-radius: 20px; padding: 4px 12px; }
+  .modelo-escolher[aria-pressed="true"] { border-color: var(--navy); background: #f3eee8; }
+  .modelo-escolher[aria-pressed="true"] .escolher { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .modelo-escolher[aria-pressed="true"] .escolher::before { content: "✓ "; }
   .modelos figcaption { text-align: center; font-size: 13px; font-weight: 600; color: var(--navy); margin-top: 8px; }
   .nota { font-size: 13px; color: var(--texto-suave); margin: 16px 0 0; }
 
@@ -197,9 +204,9 @@
   <section class="cartao">
     <h2>Escolha o modelo</h2>
     <div class="modelos">
-      <figure><img src="../img/cv/modelo-cv-azul.jpg" alt="Modelo de CV Azul" width="495" height="700" loading="lazy"><figcaption>Azul</figcaption></figure>
-      <figure><img src="../img/cv/modelo-cv-dourado.jpg" alt="Modelo de CV Dourado" width="495" height="700" loading="lazy"><figcaption>Dourado</figcaption></figure>
-      <figure><img src="../img/cv/modelo-cv-marinho.jpg" alt="Modelo de CV Marinho" width="495" height="700" loading="lazy"><figcaption>Marinho</figcaption></figure>
+      <button type="button" class="modelo-escolher" data-modelo="Azul" aria-pressed="false"><img src="../img/cv/modelo-cv-azul.jpg" alt="Modelo de CV Azul" width="495" height="700" loading="lazy"><span class="legenda">Azul</span><span class="escolher">Escolher este</span></button>
+      <button type="button" class="modelo-escolher" data-modelo="Dourado" aria-pressed="false"><img src="../img/cv/modelo-cv-dourado.jpg" alt="Modelo de CV Dourado" width="495" height="700" loading="lazy"><span class="legenda">Dourado</span><span class="escolher">Escolher este</span></button>
+      <button type="button" class="modelo-escolher" data-modelo="Marinho" aria-pressed="false"><img src="../img/cv/modelo-cv-marinho.jpg" alt="Modelo de CV Marinho" width="495" height="700" loading="lazy"><span class="legenda">Marinho</span><span class="escolher">Escolher este</span></button>
     </div>
     <p class="nota">A equipe não inventa experiências nem certificados: tudo no CV vem das suas respostas.</p>
   </section>
@@ -435,6 +442,26 @@
     };
     leitor.onerror = function () { falhar($('cv-campo'), 'Não consegui abrir esse arquivo. Tente outro.'); };
     leitor.readAsDataURL(arquivo);
+  });
+  // Modelos: tocar na imagem escolhe o modelo no formulário (e o formulário marca a imagem).
+  var botoesModelo = document.querySelectorAll('.modelo-escolher');
+  function marcarModelo(valor) {
+    botoesModelo.forEach(function (b) {
+      var sim = b.getAttribute('data-modelo') === valor;
+      b.setAttribute('aria-pressed', sim ? 'true' : 'false');
+      b.querySelector('.escolher').textContent = sim ? 'Escolhido' : 'Escolher este';
+    });
+  }
+  botoesModelo.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var valor = b.getAttribute('data-modelo');
+      var radio = form.querySelector('input[name="modelo"][value="' + valor + '"]');
+      if (radio) { radio.checked = true; grupo('modelo').classList.remove('invalido'); }
+      marcarModelo(valor);
+    });
+  });
+  form.querySelectorAll('input[name="modelo"]').forEach(function (r) {
+    r.addEventListener('change', function () { marcarModelo(r.value); });
   });
   form.addEventListener('change', function (e) {
     var g = e.target.closest('[data-grupo]');
