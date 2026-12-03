@@ -294,6 +294,16 @@
           </div>
         </div>
       </div>
+      <div class="campo">
+        <label for="cv_atual">Já tem um currículo? Mande aqui <span class="opcional">(opcional)</span></label>
+        <div class="foto-campo" id="cv-campo">
+          <div class="previa" id="cv-previa" aria-hidden="true">📄</div>
+          <div>
+            <input type="file" id="cv_atual" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" aria-describedby="cv-dica">
+            <p class="dica" id="cv-dica">PDF, Word ou foto, até 2 MB. Pode ser em português ou de outra área: a equipe aproveita o que servir.</p>
+          </div>
+        </div>
+      </div>
       <div class="armadilha" aria-hidden="true"><label for="site">Não preencha</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
       <label class="aceite">
         <input type="checkbox" id="aceite">
@@ -391,6 +401,28 @@
     img.onerror = function () { erro.textContent = 'Não consegui abrir essa foto. Tente outra (JPG ou PNG).'; };
     img.src = URL.createObjectURL(arquivo);
   });
+  // Currículo que a pessoa já tem (opcional): vai inteiro, até 2 MB.
+  var cvDados = '', cvNome = '';
+  var TIPOS_CV = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+  $('cv_atual').addEventListener('change', function (e) {
+    var arquivo = e.target.files && e.target.files[0];
+    cvDados = ''; cvNome = '';
+    $('cv-campo').classList.remove('invalido');
+    $('cv-previa').textContent = '📄';
+    if (!arquivo) return;
+    var ext = (arquivo.name.split('.').pop() || '').toLowerCase();
+    if (!TIPOS_CV[ext]) { e.target.value = ''; return falhar($('cv-campo'), 'Mande o currículo em PDF, Word (.doc ou .docx) ou foto (JPG ou PNG).'); }
+    if (arquivo.size > 2 * 1024 * 1024) { e.target.value = ''; return falhar($('cv-campo'), 'Esse arquivo passa de 2 MB. Salve em PDF menor ou mande uma foto do currículo.'); }
+    var leitor = new FileReader();
+    leitor.onload = function () {
+      cvDados = String(leitor.result).replace(/^data:[^;]*;base64,/, 'data:' + TIPOS_CV[ext] + ';base64,');
+      cvNome = arquivo.name;
+      $('cv-previa').textContent = '✅';
+      erro.textContent = '';
+    };
+    leitor.onerror = function () { falhar($('cv-campo'), 'Não consegui abrir esse arquivo. Tente outro.'); };
+    leitor.readAsDataURL(arquivo);
+  });
   form.addEventListener('change', function (e) {
     var g = e.target.closest('[data-grupo]');
     if (g) g.classList.remove('invalido');
@@ -433,7 +465,7 @@
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({}, d, { tipo: 'curriculo', material: 'Criação de Currículo', origem: ALUNO ? 'Material de Apoio (aluno)' : origem, aluno: ALUNO ? '1' : '', pagina: location.href, foto: fotoDados }))
+      body: JSON.stringify(Object.assign({}, d, { tipo: 'curriculo', material: 'Criação de Currículo', origem: ALUNO ? 'Material de Apoio (aluno)' : origem, aluno: ALUNO ? '1' : '', pagina: location.href, foto: fotoDados, cv_atual: cvDados, cv_atual_nome: cvNome }))
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok && !j.pix) throw new Error(j.erro || r.status);
