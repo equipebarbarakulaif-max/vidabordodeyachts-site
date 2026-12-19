@@ -208,6 +208,12 @@
   .cartao.fechado .tag { background: #f3e3e1; color: #8a2f25; }
   .cartao.fechado .preco { opacity: .55; }
   .cartao.fechado .preco .garantia { display: none; }
+  .aviso-vagas { display: flex; align-items: center; gap: 12px; background: var(--areia); color: var(--navy); border-radius: 14px; padding: 14px 18px; box-shadow: 0 10px 24px -14px rgba(186,162,140,.9); }
+  .aviso-vagas .pulso { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 0 0 rgba(192,57,43,.6); animation: pulso 1.6s infinite; }
+  .aviso-vagas b { display: block; font-size: 16px; letter-spacing: .5px; text-transform: uppercase; }
+  .aviso-vagas span { font-size: 14px; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 10px rgba(192,57,43,0); } 100% { box-shadow: 0 0 0 0 rgba(192,57,43,0); } }
+  @media (prefers-reduced-motion: reduce) { .aviso-vagas .pulso { animation: none; } }
   .aviso-fechado { border: 2px dashed #c9b3a6; border-radius: 14px; padding: 16px 18px; text-align: center; color: var(--navy); }
   .aviso-fechado b { display: block; font-size: 17px; margin-bottom: 4px; }
   .aviso-fechado span { font-size: 14.5px; color: var(--texto-suave); }
@@ -449,6 +455,7 @@
       <div class="comp">
         <article class="cartao destaque">
           <span class="tag">Individual</span>
+          <div class="aviso-vagas" role="note"><span class="pulso" aria-hidden="true"></span><div><b>Últimas vagas para 2027</b><span>Garanta a sua antes que fechem.</span></div></div>
           <h3>O seu plano, feito sob medida</h3>
           <p class="lema">Uma sessão só sua para analisar a sua história, um plano de ação feito para você e o dobro de encontros ao vivo.</p>
           <ul class="comp-lista">
