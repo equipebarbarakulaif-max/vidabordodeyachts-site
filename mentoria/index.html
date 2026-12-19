@@ -205,6 +205,12 @@
   .comp-lista li b { color: var(--navy); text-align: right; }
   .comp-lista li.forte b { font-size: 19px; color: var(--azul); }
   .comp-lista li.nao b { color: #9aa6b2; font-weight: 500; }
+  .cartao.fechado .tag { background: #f3e3e1; color: #8a2f25; }
+  .cartao.fechado .preco { opacity: .55; }
+  .cartao.fechado .preco .garantia { display: none; }
+  .aviso-fechado { border: 2px dashed #c9b3a6; border-radius: 14px; padding: 16px 18px; text-align: center; color: var(--navy); }
+  .aviso-fechado b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .aviso-fechado span { font-size: 14.5px; color: var(--texto-suave); }
   .cartao.destaque .comp-lista li { border-top-color: rgba(255,255,255,.14); }
   .cartao.destaque .comp-lista li span { color: #cdd6e0; }
   .cartao.destaque .comp-lista li b { color: var(--branco); }
@@ -457,8 +463,8 @@
           <a class="btn btn-inscricao" href="../inscricao/?formato=individual">Fazer minha inscrição aqui →</a>
           <a class="btn btn-wpp js-wpp" data-msg="Olá! Quero fazer a Mentoria Individual. 🛥️" href="#"><svg><use href="#i-wpp"/></svg>Quero a individual</a>
         </article>
-        <article class="cartao">
-          <span class="tag">Em grupo</span>
+        <article class="cartao fechado">
+          <span class="tag">Em grupo · turmas fechadas</span>
           <h3>Aprenda junto com a turma</h3>
           <p class="lema">O mapa completo da indústria dos Yachts, com a troca de quem está entrando no mercado junto com você.</p>
           <ul class="comp-lista">
@@ -470,8 +476,7 @@
             <li><span>Material de Apoio e descontos</span><b>✓</b></li>
           </ul>
           <div class="preco"><div class="parc-topo">em até</div><div class="valor">12x de R$ 66,67<small>no cartão + juros</small></div><div class="pix"><b>R$ 760 no Pix</b> · 5% de desconto</div><div class="total">Valor total: R$ 800 · ou US$ 160 / € 140 pela Wise</div><div class="garantia">✓ 7 dias de garantia: desistiu, devolvemos 100%</div></div>
-          <a class="btn btn-inscricao" href="../inscricao/?formato=grupo">Fazer minha inscrição aqui →</a>
-          <a class="btn btn-wpp js-wpp" data-msg="Olá! Quero fazer a Mentoria em Grupo. 🛥️" href="#"><svg><use href="#i-wpp"/></svg>Quero a mentoria em grupo</a>
+          <div class="aviso-fechado" role="note"><b>Não disponível no momento</b><span>As turmas da mentoria em grupo já estão fechadas.</span></div>
         </article>
       </div>
 
@@ -563,7 +568,6 @@
       <p class="intro">Toque no formato que você quer e faça a inscrição na hora, direto pelo site.</p>
       <div class="escolha">
         <a class="btn btn-inscricao" href="../inscricao/?formato=individual">Inscrição na mentoria individual →</a>
-        <a class="btn btn-inscricao" href="../inscricao/?formato=grupo">Inscrição na mentoria em grupo →</a>
       </div>
       <div class="duvida">
         <p>Ficou alguma dúvida sobre a mentoria? Entre em contato com a gente que a gente te ajuda.</p>
