@@ -100,6 +100,7 @@
   }
   .formatos input { position: absolute; opacity: 0; pointer-events: none; }
   .formatos label:has(input:checked) { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy); background: #fff; }
+  .formatos label.esgotado { opacity: .55; cursor: not-allowed; }
   .formatos label:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(0,130,160,.35); }
   .formatos.invalido label { border-color: var(--erro); }
   .formatos .nome { display: block; font-weight: 700; color: var(--navy); font-size: 16px; }
@@ -123,6 +124,11 @@
   .btn.linha-btn { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
   .btn.wpp { background: var(--wpp); }
   .btn svg { width: 20px; height: 20px; flex: none; }
+  .cupom-linha { display: flex; gap: 8px; }
+  .cupom-linha input { flex: 1; text-transform: uppercase; }
+  .cupom-linha .btn { flex: 0 0 auto; min-height: 50px; padding: 0 20px; }
+  .cupom-ok { background: #e6f4ec; border-left: 4px solid #1F8A4C; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 8px; color: var(--texto); }
+  .cupom-ok:empty { display: none; }
   .link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--azul); text-decoration: underline; cursor: pointer; margin-top: 6px; }
 
   .erro { color: var(--erro); font-size: 14px; font-weight: 600; margin-top: 8px; }
@@ -326,14 +332,21 @@
             <span class="preco">R$ 1.150 · em até 12x de <b>R$ 95,83</b> no cartão + juros</span>
             <span class="selo-pix">R$ 1.092,50 no Pix · 5% de desconto</span>
           </label>
-          <label>
-            <input type="radio" name="servico" value="Mentoria em Grupo">
-            <span class="nome">Mentoria em Grupo</span>
+          <label class="esgotado">
+            <input type="radio" name="servico" value="Mentoria em Grupo" disabled aria-describedby="grupo-esgotado">
+            <span class="nome">Mentoria em Grupo · esgotado</span>
+            <span class="desc" id="grupo-esgotado"><b>Esgotado:</b> as vagas da mentoria em grupo acabaram.</span>
             <span class="desc">Encontros com os alunos, ao vivo ou gravados + grupo de mentorados</span>
             <span class="preco">R$ 800 · em até 12x de <b>R$ 66,67</b> no cartão + juros</span>
             <span class="selo-pix">R$ 760 no Pix · 5% de desconto</span>
           </label>
         </div>
+        <label for="cupom">Cupom de desconto <span class="opcional">(opcional)</span></label>
+        <div class="cupom-linha">
+          <input type="text" id="cupom" name="cupom" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-describedby="cupom-msg">
+          <button type="button" class="btn secundario" id="aplicar-cupom">Aplicar cupom</button>
+        </div>
+        <div class="cupom-ok" id="cupom-msg" aria-live="polite"></div>
         <span class="rotulo" id="r-antigo">Você já é aluno(a) da mentoria?</span>
         <div class="opcoes lista" role="radiogroup" aria-labelledby="r-antigo" data-grupo="antigo">
           <label><input type="radio" name="antigo" value="Não, esta é a minha primeira inscrição"><span>Não, esta é a minha primeira inscrição</span></label>
@@ -398,7 +411,7 @@
 
         <div class="bloco" id="bloco-pagamentos">
           <div class="pagto" id="pagto-pix">
-            <div class="titulo"><span>Pix</span><span class="valor" id="valor-pix"></span><span class="selo-pix" style="margin:0">5% de desconto</span></div>
+            <div class="titulo"><span>Pix</span><span class="valor" id="valor-pix"></span><span class="selo-pix" style="margin:0" id="selo-pix">5% de desconto</span></div>
             <p class="detalhe">Abra o app do banco e escaneie o QR Code, ou use o Pix copia e cola abaixo.</p>
             <div class="pix-grade">
               <div class="qr" id="qr" role="img" aria-label="QR Code do Pix"></div>
@@ -540,7 +553,43 @@
   var formato = (new URLSearchParams(location.search).get('formato') || '').toLowerCase();
   if (formato) {
     var alvo = form.querySelector('[name="servico"][value="' + (/grupo/.test(formato) ? 'Mentoria em Grupo' : 'Mentoria Individual') + '"]');
-    if (alvo) alvo.checked = true;
+    if (alvo && !alvo.disabled) alvo.checked = true;
+  }
+
+  // ---------- Cupom ----------
+  // O CRM confere o código e devolve os valores; o link /inscricao/?cupom=CODIGO já preenche e aplica.
+  var cupomAplicado = '';
+  function limparCupom(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+  function aplicarCupom() {
+    var codigo = limparCupom($('cupom').value), msg = $('cupom-msg'), botao = $('aplicar-cupom');
+    cupomAplicado = ''; msg.textContent = ''; msg.className = 'cupom-ok';
+    if (!codigo) return;
+    var formato = valor('servico') || 'Mentoria Individual';
+    botao.disabled = true; botao.textContent = 'Conferindo…';
+    fetch(ENDPOINT.replace('/api/inscricao', '/api/cupom'), {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ cupom: codigo, formato: formato })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) { msg.className = 'erro'; msg.textContent = (r && r.erro) || 'Cupom não encontrado. Confira o código.'; return; }
+      cupomAplicado = r.codigo;
+      $('cupom').value = r.codigo;
+      msg.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = '✓ Cupom ' + r.codigo + ' aplicado: ' + r.pct + '% de desconto. ';
+      msg.appendChild(b);
+      msg.appendChild(document.createTextNode(formato + ': ' + r.valorPix + ' no Pix, ou ' + r.valor + ' no cartão (em até ' + r.parcelas + 'x de ' + r.parcela + ' + juros).'));
+    }).catch(function () {
+      msg.className = 'erro'; msg.textContent = 'Não consegui conferir o cupom agora. Confira a internet e toque em "Aplicar cupom" de novo.';
+    }).then(function () { botao.disabled = false; botao.textContent = 'Aplicar cupom'; });
+  }
+  $('aplicar-cupom').addEventListener('click', aplicarCupom);
+  $('cupom').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); aplicarCupom(); } });
+  $('cupom').addEventListener('input', function () { if (limparCupom($('cupom').value) !== cupomAplicado) { cupomAplicado = ''; $('cupom-msg').textContent = ''; } });
+  form.addEventListener('change', function (e) { if (e.target.name === 'servico' && limparCupom($('cupom').value)) aplicarCupom(); });
+  var cupomLink = new URLSearchParams(location.search).get('cupom');
+  if (cupomLink) {
+    $('cupom').value = limparCupom(cupomLink);
+    if (!valor('servico')) { var ind = form.querySelector('[name="servico"][value="Mentoria Individual"]'); if (ind) ind.checked = true; }
+    aplicarCupom();
   }
 
   // ---------- Validação ----------
@@ -602,6 +651,7 @@
     }
     if (i === 5) {
       if (!valor('servico')) return falhar(grupo('servico'), 'Escolha o formato da mentoria.');
+      if (!ehAntigo() && limparCupom($('cupom').value) && limparCupom($('cupom').value) !== cupomAplicado) return falhar($('cupom'), 'Toque em "Aplicar cupom" para conferir o código, ou apague o campo.');
       if (!valor('antigo')) return falhar(grupo('antigo'), 'Responda se você já é aluno(a) da mentoria.');
       if (!ehAntigo() && !valor('pagamento')) return falhar(grupo('pagamento'), 'Escolha a forma de pagamento.');
     }
@@ -668,6 +718,7 @@
       conheceu: c === '__outro' ? texto('conheceu-outro') : c,
       servico: valor('servico'), antigo: valor('antigo'),
       pagamento: ehAntigo() ? 'Já paguei (sou aluno antigo)' : valor('pagamento'),
+      cupom: ehAntigo() ? '' : cupomAplicado,
       aceite: $('aceito').checked, textoAceite: textoAceite(),
       imagem: $('imagem').checked, comunicacoes: $('comunicacoes').checked,
       site: $('site').value,
@@ -744,18 +795,22 @@
         $('pix-depois').textContent = 'Não precisa mandar comprovante: assim que o Pix cair, você recebe o e-mail de boas-vindas.';
       }
       $('valor-pix').textContent = r.valorPix || '';
+      if (r.cupom) {
+        $('selo-pix').textContent = (r.cupom.pct + 5) + '% de desconto (cupom ' + r.cupom.codigo + ' + Pix)';
+        $('cartao-detalhe').dataset.cupom = ' Já com o cupom ' + r.cupom.codigo + ' (' + r.cupom.pct + '% de desconto).';
+      }
       if (!pixMP) {
         $('pix-chave').textContent = r.pixChave || '60.321.788/0001-60';
         $('pix-titular').textContent = 'Bárbara Kulaif';
       }
       $('valor-cartao').textContent = r.valor || '';
-      $('cartao-detalhe').textContent = 'Em até ' + (r.parcelas || 12) + 'x pelo Mercado Pago (+ juros), com confirmação automática.';
+      $('cartao-detalhe').textContent = 'Em até ' + (r.parcelas || 12) + 'x pelo Mercado Pago (+ juros), com confirmação automática.' + ($('cartao-detalhe').dataset.cupom || '');
       if (r.linkPagamento) $('link-cartao').href = r.linkPagamento;
       else {
         $('link-cartao').href = linkWhats('Olá! Fiz a inscrição na mentoria Vida a Bordo de Yachts e quero pagar com cartão.');
         $('link-cartao').textContent = 'Pedir o link do cartão no WhatsApp';
       }
-      $('link-wise').href = linkWhats('Olá! Fiz a inscrição na ' + (r.nomeTipo || d.servico) + ' e quero pagar em dólar/euro pela Wise. Meu nome é ' + d.nome + '.');
+      $('link-wise').href = linkWhats('Olá! Fiz a inscrição na ' + (r.nomeTipo || d.servico) + ' e quero pagar em dólar/euro pela Wise. Meu nome é ' + d.nome + '.' + (d.cupom ? ' Usei o cupom ' + d.cupom + '.' : ''));
       // A forma escolhida aparece primeiro; Wise só aparece para quem escolheu Wise
       var lista = $('bloco-pagamentos'), wise = /wise|d[óo]lar|euro/i.test(r.pagamento || d.pagamento);
       $('pagto-wise').hidden = !wise;

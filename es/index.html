@@ -181,6 +181,10 @@
   /* Formatos */
   .formatos { background: var(--areia-claro); }
   .cartoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 44px; }
+  .cartao.fechado .tag { background: #f3e3e1; color: #8a2f25; }
+  .aviso-fechado { border: 2px dashed #c9b3a6; border-radius: 14px; padding: 16px 18px; text-align: center; color: var(--navy); margin-top: 16px; }
+  .aviso-fechado b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .aviso-fechado span { font-size: 14.5px; color: var(--texto-suave); }
   .cartao {
     background: var(--branco); border-radius: 20px; padding: 34px; display: flex; flex-direction: column; gap: 14px;
     box-shadow: 0 1px 0 rgba(0,36,69,.05), 0 18px 40px -24px rgba(0,36,69,.35);
@@ -415,23 +419,23 @@
     <div class="wrap">
       <span class="sobrelinha">Cómo funciona</span>
       <h2>Elige el formato ideal para ti</h2>
-      <p class="intro">En los dos formatos la sesión es online y dura 1h30. El contenido es el mismo; lo que cambia es cómo vives la mentoría.</p>
+      <p class="intro">En los dos formatos la sesión es online y dura hasta 1h30. El contenido es el mismo; lo que cambia es cómo vives la mentoría.</p>
       <div class="cartoes">
         <article class="cartao destaque">
           <span class="tag">Individual</span>
           <h3>Mentoría individual</h3>
-          <div class="dados"><span>1h30</span><span>Solo tú y Bárbara</span><span>Tú eliges el día y la hora</span></div>
+          <div class="dados"><span>Hasta 1h30</span><span>Solo tú y Bárbara</span><span>Tú eliges el día y la hora</span></div>
           <p>Una sesión exclusiva, en el día y horario que mejor te funcionen.</p>
           <p>Además de resolver todas tus dudas, analizamos tu perfil, tu experiencia y tus objetivos para crear una estrategia personalizada para tu entrada en los yates. Incluye un <b>Plan de Acción Personalizado</b> en PDF, hecho solo para ti.</p>
           <div class="preco"><div class="valor">US$ 225</div><div class="parc">o <b>€ 200</b> · pago por Wise</div></div>
         </article>
-        <article class="cartao">
-          <span class="tag">En grupo</span>
+        <article class="cartao fechado">
+          <span class="tag">En grupo · agotado</span>
           <h3>Mentoría en grupo</h3>
-          <div class="dados"><span>1h30</span><span>Hasta 5 personas</span><span>Fechas definidas</span></div>
+          <div class="dados"><span>Hasta 1h30</span><span>Hasta 5 personas</span><span>Fechas definidas</span></div>
           <p>Un encuentro con mucho espacio para preguntas e intercambio de experiencias entre los participantes.</p>
           <p>Aprendes también de las dudas y los procesos de quienes están entrando al mercado contigo. Los cupos por grupo son limitados.</p>
-          <div class="preco"><div class="valor">US$ 160</div><div class="parc">o <b>€ 140</b> · pago por Wise</div></div>
+          <div class="aviso-fechado" role="note"><b>Agotado</b><span>No quedan cupos en la mentoría en grupo.</span></div>
         </article>
       </div>
       <h3 style="margin-top:48px">Sesiones en el idioma que prefieras</h3>
@@ -499,7 +503,7 @@
         <details><summary>¿En qué idioma son las sesiones?</summary><p>Tú eliges: español, inglés o portugués.</p></details>
         <details><summary>¿Necesito hablar inglés?</summary><p>Sí. A bordo, el inglés es parte de la rutina con los huéspedes y con la tripulación, así que lo ideal es comunicarte con seguridad. Si tu inglés todavía está en desarrollo, la mentoría te ayuda a planificar esa preparación junto con los demás pasos.</p></details>
         <details><summary>¿La mentoría garantiza un trabajo en un yate?</summary><p>No. La mentoría es de orientación: te mostramos el camino, armamos la estrategia contigo y te acompañamos en cada etapa, pero la contratación depende de cada proceso de selección.</p></details>
-        <details><summary>¿Cómo son las sesiones?</summary><p>Son online, por Google Meet, y duran 1h30. En la individual estás solo tú con Bárbara; en grupo son hasta 5 personas.</p></details>
+        <details><summary>¿Cómo son las sesiones?</summary><p>Son online, por Google Meet, y duran hasta 1h30. En la individual estás solo tú con Bárbara; en grupo son hasta 5 personas.</p></details>
         <details><summary>¿Cuánto cuesta y cómo pago?</summary><p>La mentoría individual cuesta <b>US$ 225</b> (o € 200) y la mentoría en grupo, <b>US$ 160</b> (o € 140). El pago se hace en dólares o euros por transferencia con Wise. Si prefieres pagar en reales (Pix o tarjeta brasileña), escríbenos por WhatsApp.</p></details>
       </div>
     </div>

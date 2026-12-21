@@ -222,6 +222,10 @@
   .cartao .preco { margin-top: auto; }
   .comp { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 40px; }
   .comp .cartao { gap: 0; }
+  .cartao.fechado .tag { background: #f3e3e1; color: #8a2f25; }
+  .aviso-fechado { border: 2px dashed #c9b3a6; border-radius: 14px; padding: 16px 18px; text-align: center; color: var(--navy); margin-top: 16px; }
+  .aviso-fechado b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .aviso-fechado span { font-size: 14.5px; color: var(--texto-suave); }
   .comp .cartao h3 { font-size: 24px; margin-top: 12px; }
   .comp .lema { margin: 6px 0 18px; }
   .comp-lista { list-style: none; margin: 0; padding: 0; }
@@ -590,7 +594,7 @@
           <h3>A plan made just for you</h3>
           <p class="lema">A private session to go over your background, an action plan built around you and twice as many student meetings.</p>
           <ul class="comp-lista">
-            <li><span>90-minute kickoff session</span><b>just you and Bárbara</b></li>
+            <li><span>Kickoff session of up to 90 minutes</span><b>just you and Bárbara</b></li>
             <li class="forte"><span>Meetings with all the students, live or recorded</span><b>2 per month</b></li>
             <li class="forte"><span>Total over 6 months</span><b>13 meetings</b></li>
             <li><span>Personalized action plan (PDF)</span><b>✓ just for you</b></li>
@@ -598,18 +602,19 @@
             <li><span>Support Material and partner discounts</span><b>✓</b></li>
           </ul>
         </article>
-        <article class="cartao">
-          <span class="tag">Group</span>
+        <article class="cartao fechado">
+          <span class="tag">Group · sold out</span>
           <h3>Learn alongside your class</h3>
           <p class="lema">The full picture of the Yachting industry, shared with people who are breaking in at the same time as you.</p>
           <ul class="comp-lista">
-            <li><span>90-minute kickoff session</span><b>up to 5 people</b></li>
+            <li><span>Kickoff session of up to 90 minutes</span><b>up to 5 people</b></li>
             <li class="forte"><span>Meetings with all the students, live or recorded</span><b>1 per month</b></li>
             <li class="forte"><span>Total over 6 months</span><b>7 meetings</b></li>
             <li class="nao"><span>Personalized action plan (PDF)</span><b>not included</b></li>
             <li><span>Students' WhatsApp group</span><b>✓</b></li>
             <li><span>Support Material and partner discounts</span><b>✓</b></li>
           </ul>
+          <div class="aviso-fechado" role="note"><b>Sold out</b><span>There are no spots left in the Group mentorship.</span></div>
         </article>
       </div>
 
@@ -722,7 +727,7 @@
         <details><summary>Do I need to speak English?</summary><p>Yes. On board, you use English every day with guests and crew, so ideally you should feel confident holding a conversation. If your English is still a work in progress, the mentorship helps you plan for that alongside the other steps.</p></details>
         <details><summary>What language are the sessions in?</summary><p>Your choice: English, Portuguese or Spanish.</p></details>
         <details><summary>Does the mentorship guarantee a job on a Yacht?</summary><p>No. The mentorship is guidance: we show you the way, build a strategy with you and support you at every step, but getting hired depends on each hiring process.</p></details>
-        <details><summary>What are the sessions like?</summary><p>Your 90-minute session is live on Google Meet: for One-on-one, it's just you and Bárbara; for Group, up to 5 people per class. After that, there are meetings with all the students, live or recorded depending on Bárbara's schedule: 2 per month for One-on-one (13 in total) and 1 per month for Group (7 in total). Recordings stay in the Student Area.</p></details>
+        <details><summary>What are the sessions like?</summary><p>Your session of up to 90 minutes is live on Google Meet: for One-on-one, it's just you and Bárbara; for Group, up to 5 people per class. After that, there are meetings with all the students, live or recorded depending on Bárbara's schedule: 2 per month for One-on-one (13 in total) and 1 per month for Group (7 in total). Recordings stay in the Student Area.</p></details>
         <details><summary>What happens after the session?</summary><p>You join the exclusive students' group, where you can ask questions every Monday, plus meetings with all the students, live on Google Meet or recorded (2 per month for One-on-one and 1 per month for Group). You also get the Support Material (PDF).</p></details>
         <details><summary>How much does it cost?</summary><p>Send us a message on WhatsApp and we'll walk you through the pricing for each format and the payment options. If you live outside Brazil, you can pay in dollars or euros through Wise.</p></details>
       </div>

@@ -221,6 +221,10 @@
   .cartao .preco { margin-top: auto; }
   .comp { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 40px; }
   .comp .cartao { gap: 0; }
+  .cartao.fechado .tag { background: #f3e3e1; color: #8a2f25; }
+  .aviso-fechado { border: 2px dashed #c9b3a6; border-radius: 14px; padding: 16px 18px; text-align: center; color: var(--navy); margin-top: 16px; }
+  .aviso-fechado b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .aviso-fechado span { font-size: 14.5px; color: var(--texto-suave); }
   .comp .cartao h3 { font-size: 24px; margin-top: 12px; }
   .comp .lema { margin: 6px 0 18px; }
   .comp-lista { list-style: none; margin: 0; padding: 0; }
@@ -589,7 +593,7 @@
           <h3>O seu plano, feito sob medida</h3>
           <p class="lema">Uma sessão só sua para analisar a sua história, um plano de ação feito para você e o dobro de encontros com os alunos.</p>
           <ul class="comp-lista">
-            <li><span>Sessão inicial de 1h30</span><b>só você e a Bárbara</b></li>
+            <li><span>Sessão inicial de até 1h30</span><b>só você e a Bárbara</b></li>
             <li class="forte"><span>Encontros com todos os alunos, ao vivo ou gravados</span><b>2 por mês</b></li>
             <li class="forte"><span>Total em 6 meses</span><b>13 encontros</b></li>
             <li><span>Plano de Ação Personalizado (PDF)</span><b>✓ só seu</b></li>
@@ -597,18 +601,19 @@
             <li><span>Material de Apoio e descontos</span><b>✓</b></li>
           </ul>
         </article>
-        <article class="cartao">
-          <span class="tag">Em grupo</span>
+        <article class="cartao fechado">
+          <span class="tag">Em grupo · esgotado</span>
           <h3>Aprenda junto com a turma</h3>
           <p class="lema">O mapa completo da indústria dos Yachts, com a troca de quem está entrando no mercado junto com você.</p>
           <ul class="comp-lista">
-            <li><span>Sessão inicial de 1h30</span><b>com até 5 pessoas</b></li>
+            <li><span>Sessão inicial de até 1h30</span><b>com até 5 pessoas</b></li>
             <li class="forte"><span>Encontros com todos os alunos, ao vivo ou gravados</span><b>1 por mês</b></li>
             <li class="forte"><span>Total em 6 meses</span><b>7 encontros</b></li>
             <li class="nao"><span>Plano de Ação Personalizado (PDF)</span><b>não incluso</b></li>
             <li><span>Grupo de WhatsApp dos alunos</span><b>✓</b></li>
             <li><span>Material de Apoio e descontos</span><b>✓</b></li>
           </ul>
+          <div class="aviso-fechado" role="note"><b>Esgotado</b><span>As vagas da mentoria em grupo acabaram.</span></div>
         </article>
       </div>
 
@@ -721,7 +726,7 @@
         <details><summary>Preciso ter experiência para entrar na mentoria?</summary><p>Não. A mentoria foi pensada para quem está começando do zero e também para quem já trabalhou em cruzeiros e quer migrar para os Yachts.</p></details>
         <details><summary>Preciso falar inglês?</summary><p>Sim. A bordo, o inglês faz parte da rotina com os hóspedes e com a tripulação, então o ideal é conversar com segurança. Se o seu inglês ainda está em desenvolvimento, a mentoria ajuda você a planejar essa preparação junto com os outros passos.</p></details>
         <details><summary>A mentoria garante uma vaga em um Yacht?</summary><p>Não. A mentoria é orientativa: mostramos o caminho, montamos a estratégia com você e acompanhamos cada etapa, mas a contratação depende de cada processo seletivo.</p></details>
-        <details><summary>Como são as sessões?</summary><p>A sua sessão de 1h30 é ao vivo pelo Google Meet: na Individual, só você e a Bárbara; no Grupo, até 5 pessoas por turma. Depois, vêm os encontros com todos os alunos, ao vivo ou gravados, conforme a agenda da Bárbara: 2 por mês na Individual (13 no total) e 1 por mês no Grupo (7 no total). As gravações ficam na Área do Aluno.</p></details>
+        <details><summary>Como são as sessões?</summary><p>A sua sessão de até 1h30 é ao vivo pelo Google Meet: na Individual, só você e a Bárbara; no Grupo, até 5 pessoas por turma. Depois, vêm os encontros com todos os alunos, ao vivo ou gravados, conforme a agenda da Bárbara: 2 por mês na Individual (13 no total) e 1 por mês no Grupo (7 no total). As gravações ficam na Área do Aluno.</p></details>
         <details><summary>O que acontece depois da sessão?</summary><p>Você entra no grupo exclusivo de mentorados, com o grupo aberto para dúvidas toda segunda-feira e encontros com todos os alunos, ao vivo pelo Google Meet ou gravados (2 por mês na Individual e 1 por mês no Grupo). Você também recebe o Material de Apoio em PDF.</p></details>
         <details><summary>Quanto custa a mentoria?</summary><p>Fale com a gente no WhatsApp: explicamos os valores de cada formato e as formas de pagamento: Pix, cartão de crédito ou moeda estrangeira (dólar ou euro, pela Wise).</p></details>
       </div>
