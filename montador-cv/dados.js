@@ -3,19 +3,19 @@ window.MONTADOR = {
   // Estruturas de página. "tipo" alimenta os filtros; "paleta" é a cor do próprio modelo.
   layouts: [
     { id: 'assinatura', nome: 'Assinatura', tipo: 'classico', paleta: 'vab', lado: true },
-    { id: 'lateral', nome: 'Lateral', tipo: 'forte', paleta: 'marinho-claro', lado: true },
+    { id: 'lateral', nome: 'Lateral', tipo: 'forte', paleta: 'ceu', escura: 'marinho-claro', lado: true },
     { id: 'direita', nome: 'Direita', tipo: 'moderno', paleta: 'oceano', lado: true },
-    { id: 'faixa', nome: 'Faixa', tipo: 'forte', paleta: 'grafite', lado: false },
-    { id: 'faixa2', nome: 'Faixa Dupla', tipo: 'moderno', paleta: 'dourado', lado: true },
+    { id: 'faixa', nome: 'Faixa', tipo: 'forte', paleta: 'areia-clara', escura: 'oceano', lado: false },
+    { id: 'faixa2', nome: 'Faixa Dupla', tipo: 'moderno', paleta: 'nevoa', escura: 'dourado', lado: true },
     { id: 'minimal', nome: 'Minimal', tipo: 'minimal', paleta: 'perola', lado: false },
     { id: 'tempo', nome: 'Timeline', tipo: 'moderno', paleta: 'menta', lado: true },
     { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', lado: true, contatoTopo: true },
-    { id: 'bloco', nome: 'Bloco', tipo: 'forte', paleta: 'ingles', lado: true },
+    { id: 'bloco', nome: 'Bloco', tipo: 'forte', paleta: 'salvia', escura: 'ingles', lado: true },
     { id: 'compacto', nome: 'Compacto', tipo: 'minimal', paleta: 'gelo', lado: true }
   ],
   tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal'], ['escuro', 'Escuro'], ['claro', 'Claro']],
-  // Modelos com áreas grandes de cor: entram no filtro "Escuro" quando a cor do painel é escura.
-  blocosDeCor: ['lateral', 'faixa', 'faixa2', 'bloco'],
+  // Todos os modelos vêm claros. Os que têm bloco grande de cor têm também uma versão escura ("escura"),
+  // que só aparece no filtro "Escuro" (marinho, azul e verde; nada de preto).
   fontes: [
     { id: 'classica', nome: 'Classic', ft: 'Montserrat, Arial, sans-serif', fx: 'Montserrat, Arial, sans-serif' },
     { id: 'forte', nome: 'Bold', ft: 'Oswald, "Arial Narrow", sans-serif', fx: 'Lato, Arial, sans-serif' },
@@ -30,6 +30,12 @@ window.MONTADOR = {
   ],
   // papel = fundo da página, tinta = texto, painel = blocos coloridos, dest = destaque
   paletas: [
+    // Claras com painel em tom suave (padrão dos modelos com bloco de cor)
+    { id: 'ceu', nome: 'Azul Claro', papel: '#ffffff', tinta: '#1d2a3a', suave: '#56606d', painel: '#dceaf3', painelTinta: '#12324d', dest: '#0082A0' },
+    { id: 'areia-clara', nome: 'Areia Clara', papel: '#fffdf9', tinta: '#2b2520', suave: '#6b6058', painel: '#efe5d8', painelTinta: '#3a2f25', dest: '#8a6d4f' },
+    { id: 'nevoa', nome: 'Névoa', papel: '#ffffff', tinta: '#1d2a3a', suave: '#59636f', painel: '#e7ecf2', painelTinta: '#1d2a3a', dest: '#b08d57' },
+    { id: 'salvia', nome: 'Sálvia', papel: '#ffffff', tinta: '#1f2d27', suave: '#58665f', painel: '#e2eee7', painelTinta: '#1f3d33', dest: '#3f9a7f' },
+    { id: 'rosa', nome: 'Rosé', papel: '#fffdfc', tinta: '#2d2226', suave: '#6c5e63', painel: '#f6e4e6', painelTinta: '#4a2a33', dest: '#c0587a' },
     { id: 'vab', nome: 'Azul Vida a Bordo', papel: '#ffffff', tinta: '#1f2a37', suave: '#56606d', painel: '#002445', painelTinta: '#ffffff', dest: '#0082A0' },
     { id: 'perola', nome: 'Branco Pérola', papel: '#fbfaf7', tinta: '#1d2433', suave: '#5d6472', painel: '#1f3a5f', painelTinta: '#ffffff', dest: '#1f3a5f' },
     { id: 'gelo', nome: 'Prata Gelo', papel: '#f3f5f8', tinta: '#1d2633', suave: '#5a6573', painel: '#3d5a80', painelTinta: '#ffffff', dest: '#3d5a80' },

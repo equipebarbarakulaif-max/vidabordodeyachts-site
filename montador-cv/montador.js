@@ -159,7 +159,10 @@
   }
   // Escuro: fundo da página escuro, ou modelo com área grande de cor escura (com a cor escolhida agora).
   function luz(hex) { var n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000; }
-  function escuro(l) { var pal = paletaDe({ layout: l.id, paleta: S.visual.paleta }); return luz(pal.papel) < 0.4 || (M.blocosDeCor.indexOf(l.id) >= 0 && luz(pal.painel) < 0.4); }
+  // Paleta escura de algum modelo (a versão do filtro "Escuro")?
+  function ehEscura(id) { return !!id && M.layouts.some(function (l) { return l.escura === id; }); }
+  // Paleta para os modelos claros: a que a pessoa escolheu, menos se for uma versão escura.
+  function paletaClara() { return ehEscura(S.visual.paleta) ? '' : S.visual.paleta; }
   function paletaDe(v) { return achar(M.paletas, v.paleta || achar(M.layouts, v.layout).paleta); }
   function variaveis(v) {
     var pal = paletaDe(v), fon = achar(M.fontes, v.fonte);
@@ -327,7 +330,7 @@
     tMini = setTimeout(function () {
       document.querySelectorAll('[data-mini]').forEach(function (el) {
         var v = clonar(S.visual), m = el.getAttribute('data-mini').split('|');
-        v.layout = m[0]; v.fonte = m[1];
+        v.layout = m[0]; v.fonte = m[1]; v.paleta = m[2] || paletaClara();
         el.innerHTML = htmlCV(v);
         proteger(el, []);
       });
@@ -392,10 +395,12 @@
 
   function parteModelo() {
     var combos = [];
-    M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f }); }); });
+    // Primeiro todos os claros; depois as versões escuras dos modelos com bloco de cor.
+    M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f, p: '' }); }); });
+    M.layouts.forEach(function (l) { if (l.escura) M.fontes.forEach(function (f) { combos.push({ l: l, f: f, p: l.escura, escuro: true }); }); });
     var total = combos.length;
     var filtrados = combos.filter(function (c) {
-      var tipoOk = !filtroTipo || (filtroTipo === 'escuro' ? escuro(c.l) : filtroTipo === 'claro' ? !escuro(c.l) : c.l.tipo === filtroTipo);
+      var tipoOk = filtroTipo === 'escuro' ? c.escuro : filtroTipo === 'claro' ? !c.escuro : (!filtroTipo || c.l.tipo === filtroTipo);
       return tipoOk && (!filtroLayout || c.l.id === filtroLayout);
     });
     var mostrar = verTodos ? filtrados : filtrados.slice(0, 12);
@@ -405,8 +410,9 @@
       '<div class="campo filtro-estrutura"><label for="filtro-layout" class="sr">Estrutura</label><select id="filtro-layout"><option value="">Todas as estruturas</option>' +
       M.layouts.map(function (l) { return '<option value="' + l.id + '"' + (filtroLayout === l.id ? ' selected' : '') + '>' + l.nome + '</option>'; }).join('') + '</select></div>';
     var grade = '<div class="grade-modelos">' + mostrar.map(function (c) {
-      var on = v.layout === c.l.id && v.fonte === c.f.id;
-      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Modelo ' + c.l.nome + ', letra ' + c.f.nome + '" data-modelo="' + c.l.id + '|' + c.f.id + '"><span class="mini-moldura" aria-hidden="true"><span class="mini" data-mini="' + c.l.id + '|' + c.f.id + '"></span></span><b>' + c.l.nome + '</b><small>' + c.f.nome + '</small></button>';
+      var on = v.layout === c.l.id && v.fonte === c.f.id && (c.escuro ? v.paleta === c.p : !ehEscura(v.paleta));
+      var chave = c.l.id + '|' + c.f.id + '|' + c.p;
+      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Modelo ' + c.l.nome + (c.escuro ? ' escuro' : '') + ', letra ' + c.f.nome + '" data-modelo="' + chave + '"><span class="mini-moldura" aria-hidden="true"><span class="mini" data-mini="' + chave + '"></span></span><b>' + c.l.nome + (c.escuro ? ' escuro' : '') + '</b><small>' + c.f.nome + '</small></button>';
     }).join('') + '</div>' +
       (filtrados.length > 12 ? '<button type="button" class="btn sec ver-todos" id="ver-todos">' + (verTodos ? 'Mostrar menos' : 'Mostrar todos os ' + filtrados.length) + '</button>' : '');
     var pal = '<div class="grade-paletas"><button type="button" class="paleta' + (!v.paleta ? ' on' : '') + '" data-paleta=""><span class="bola" style="background:conic-gradient(#002445 0 25%,#BAA28C 0 50%,#ffffff 0 75%,#0082A0 0)"></span>Cores do modelo</button>' +
@@ -608,7 +614,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var a;
-    if ((a = b.getAttribute('data-modelo')) !== null) { var m = a.split('|'); S.visual.layout = m[0]; S.visual.fonte = m[1]; return mudou(true); }
+    if ((a = b.getAttribute('data-modelo')) !== null) { var m = a.split('|'); S.visual.layout = m[0]; S.visual.fonte = m[1]; S.visual.paleta = m[2] || paletaClara(); return mudou(true); }
     if ((a = b.getAttribute('data-filtro')) !== null) { filtroTipo = a; return mudou(true); }
     if ((a = b.getAttribute('data-paleta')) !== null) { S.visual.paleta = a; S.visual.destaque = ''; return mudou(true); }
     if ((a = b.getAttribute('data-destaque')) !== null) { S.visual.destaque = a; return mudou(true); }
