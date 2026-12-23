@@ -42,6 +42,8 @@
   if (PAGO) CHAVE = 'vab-montador-cv-pago-' + PEDIDO.id;
   try { S = JSON.parse(localStorage.getItem(CHAVE)) || (PAGO ? null : novoEstado(true)); } catch (e) { S = PAGO ? null : novoEstado(true); }
   var verTodos = false, filtroTipo = '', filtroLayout = '';
+  // Só mostramos na tela as mensagens escritas por nós (vindas do CRM); erro do navegador vira um aviso em português.
+  function nosso(texto) { var e = new Error(texto || 'erro'); e.nosso = !!texto && texto.length < 200; return e; }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* espaço cheio: segue sem salvar */ } }
 
   function $(id) { return document.getElementById(id); }
@@ -682,14 +684,14 @@
     dados.append('departamento', S.pessoal.departamento);
     if ($('guardar-cv') && $('guardar-cv').checked) dados.append('guardar', '1');
     fetch(CRM + '/api/cv-leitura', { method: 'POST', body: dados })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
-        if (!res.ok || !res.j.ok) throw new Error(res.j && res.j.erro || 'erro');
+        if (!res.ok || !res.j.ok) throw nosso(res.j && res.j.erro);
         preencher(res.j.cv);
         status('Pronto! Preenchemos o que encontramos no seu CV. Confira cada parte antes de baixar.', 'ok');
         $('parte-1').scrollIntoView({ behavior: 'smooth' });
       })
-      .catch(function (e) { status(e.message && e.message !== 'erro' && e.message.length < 160 ? e.message : 'Não conseguimos ler o seu CV agora. Tente de novo em alguns minutos ou preencha abaixo.', 'erro'); })
+      .catch(function (e) { status(e.nosso ? e.message : 'Não conseguimos ler o seu CV agora. Tente de novo em alguns minutos ou preencha abaixo.', 'erro'); })
       .then(function () { var a = $('arquivo-antigo'); if (a) a.value = ''; });
   }
   function preencher(cv) {
@@ -739,10 +741,10 @@
     if (!f.aceite.checked) { erro.textContent = 'Marque a autorização para a gente poder mandar o link.'; f.aceite.focus(); return; }
     erro.textContent = ''; botao.disabled = true; botao.textContent = 'Abrindo o pagamento…';
     chamar('pedido', { nome: nome, email: email, whatsapp: zap, aceite: true, cv: S }).then(function (r) {
-      if (!r.ok) throw new Error(r.erro || 'erro');
+      if (!r.ok) throw nosso(r.erro);
       telaPix(r, email);
     }).catch(function (e) {
-      erro.textContent = e.message && e.message !== 'erro' && e.message.length < 160 ? e.message : 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.';
+      erro.textContent = e.nosso ? e.message : 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.';
       botao.disabled = false; botao.textContent = 'Ir para o pagamento';
     });
   });
