@@ -121,6 +121,24 @@
 .L-centro .cv-lado { padding: 10px 40px 34px 10px; }
 .L-centro .sec h2::after { width: 100%; height: 1px; opacity: .6; }
 
+/* ===== 9. Bloco de cor à direita ===== */
+.L-bloco { grid-template-columns: 1fr 258px; grid-template-areas: "nome foto" "principal lado"; }
+.L-bloco .cv-foto, .L-bloco .cv-lado { background: var(--painel); color: var(--painel-tinta); --tit: var(--painel-tinta); }
+.L-bloco .cv-lado .resumo, .L-bloco .cv-lado .itens small { color: color-mix(in srgb, var(--painel-tinta) 75%, transparent); }
+.L-bloco .cv-foto { padding-top: 40px; }
+.L-bloco .cv-nome { padding: 56px 30px 0 46px; }
+.L-bloco .cv-nome::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 16px; background: var(--dest); }
+.L-bloco .cv-principal { padding-left: 46px; }
+
+/* ===== 10. Compacto: cabeçalho em faixa clara, foto pequena, coluna estreita ===== */
+.L-compacto { grid-template-columns: 212px 1fr; grid-template-areas: "foto nome" "lado principal"; }
+.L-compacto .cv-foto, .L-compacto .cv-nome { background: var(--lado-bg); border-bottom: 3px solid var(--dest); }
+.L-compacto .cv-foto { padding: 22px 16px 18px 30px; justify-content: flex-start; }
+.L-compacto .cv-foto img, .L-compacto .cv-foto .sem { width: min(var(--foto), 112px); height: min(var(--foto), 112px); }
+.L-compacto .cv-nome { padding: 30px 30px 18px 8px; display: flex; flex-direction: column; justify-content: center; }
+.L-compacto .cv-lado { border-right: 1px solid color-mix(in srgb, var(--tinta) 15%, transparent); padding-left: 30px; }
+.L-compacto .sec { margin-bottom: calc(11px * var(--esp)); }
+
 .cv-foto { grid-area: foto; } .cv-nome { grid-area: nome; } .cv-lado { grid-area: lado; } .cv-principal { grid-area: principal; }
 .cv .exp-meta { color: var(--suave); font-size: calc(9.5px * var(--esc)); margin-top: 1px; font-style: italic; }
 

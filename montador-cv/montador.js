@@ -47,6 +47,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function achar(lista, id) { for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i]; return lista[0]; }
+  function todosCertificados() { var d = dep(), l = d.certificados.concat(d.todosCertificados || [], M.certificadosGerais); return l.filter(function (x, i) { return l.indexOf(x) === i; }); }
   function dep() { return M.departamentos[S.pessoal.departamento] || M.departamentos.interior; }
   function linhas(t) { return String(t || '').split('\n').map(function (x) { return x.trim().replace(/^[-•·*]\s*/, ''); }).filter(Boolean); }
 
@@ -156,6 +157,9 @@
     if (id === 'iates' && S.juntar) return 'Experience';
     return esc(M.secoes[id].titulo);
   }
+  // Escuro: fundo da página escuro, ou modelo com área grande de cor escura (com a cor escolhida agora).
+  function luz(hex) { var n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000; }
+  function escuro(l) { var pal = paletaDe({ layout: l.id, paleta: S.visual.paleta }); return luz(pal.papel) < 0.4 || (M.blocosDeCor.indexOf(l.id) >= 0 && luz(pal.painel) < 0.4); }
   function paletaDe(v) { return achar(M.paletas, v.paleta || achar(M.layouts, v.layout).paleta); }
   function variaveis(v) {
     var pal = paletaDe(v), fon = achar(M.fontes, v.fonte);
@@ -390,7 +394,10 @@
     var combos = [];
     M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f }); }); });
     var total = combos.length;
-    var filtrados = combos.filter(function (c) { return (!filtroTipo || c.l.tipo === filtroTipo) && (!filtroLayout || c.l.id === filtroLayout); });
+    var filtrados = combos.filter(function (c) {
+      var tipoOk = !filtroTipo || (filtroTipo === 'escuro' ? escuro(c.l) : filtroTipo === 'claro' ? !escuro(c.l) : c.l.tipo === filtroTipo);
+      return tipoOk && (!filtroLayout || c.l.id === filtroLayout);
+    });
     var mostrar = verTodos ? filtrados : filtrados.slice(0, 12);
     var v = S.visual;
     var filtros = '<div class="chips filtros"><button type="button" class="chip' + (!filtroTipo ? ' on' : '') + '" data-filtro="">Todos</button>' +
@@ -399,7 +406,7 @@
       M.layouts.map(function (l) { return '<option value="' + l.id + '"' + (filtroLayout === l.id ? ' selected' : '') + '>' + l.nome + '</option>'; }).join('') + '</select></div>';
     var grade = '<div class="grade-modelos">' + mostrar.map(function (c) {
       var on = v.layout === c.l.id && v.fonte === c.f.id;
-      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-modelo="' + c.l.id + '|' + c.f.id + '"><span class="mini-moldura"><span class="mini" data-mini="' + c.l.id + '|' + c.f.id + '"></span></span><b>' + c.l.nome + '</b><small>' + c.f.nome + '</small></button>';
+      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Modelo ' + c.l.nome + ', letra ' + c.f.nome + '" data-modelo="' + c.l.id + '|' + c.f.id + '"><span class="mini-moldura" aria-hidden="true"><span class="mini" data-mini="' + c.l.id + '|' + c.f.id + '"></span></span><b>' + c.l.nome + '</b><small>' + c.f.nome + '</small></button>';
     }).join('') + '</div>' +
       (filtrados.length > 12 ? '<button type="button" class="btn sec ver-todos" id="ver-todos">' + (verTodos ? 'Mostrar menos' : 'Mostrar todos os ' + filtrados.length) + '</button>' : '');
     var pal = '<div class="grade-paletas"><button type="button" class="paleta' + (!v.paleta ? ' on' : '') + '" data-paleta=""><span class="bola" style="background:conic-gradient(#002445 0 25%,#BAA28C 0 50%,#ffffff 0 75%,#0082A0 0)"></span>Cores do modelo</button>' +
@@ -451,7 +458,7 @@
     h += secao(5, 'Contato', dica('contato') + '<div class="dupla">' + campo('WhatsApp / telefone', 'contato.telefone', { tipo: 'tel', auto: 'tel', ph: '+55 11 90000 0000' }) + campo('E-mail', 'contato.email', { tipo: 'email', auto: 'email' }) + '</div>' +
       campo('Instagram ou LinkedIn', 'contato.social', { opcional: true }));
     h += secao(6, 'Dados pessoais', dica('dados') +
-      '<div class="dupla">' + campo('Data de nascimento', 'dados.nascimento', { tipo: 'date' }) + campo('Nacionalidade', 'dados.nacionalidade', { ph: 'Ex.: Brazilian' }) + '</div>' +
+      '<div class="dupla">' + campo('Data de nascimento', 'dados.nascimento', { tipo: 'date' }) + campo('Nacionalidade', 'dados.nacionalidade', { ph: 'Ex.: Brazilian', lista: M.nacionalidades }) + '</div>' +
       campo('Segundo passaporte', 'dados.passaporte2', { opcional: true, ph: 'Ex.: Italian' }) +
       '<div class="campo-rot">Vistos e documentos</div>' + S.vistos.map(function (x, i) {
         return '<fieldset class="item"><legend>Visto ' + (i + 1) + '</legend>' + escolha('Visto ou documento', 'vistos.' + i + '.tipo', M.vistos) +
@@ -459,14 +466,14 @@
           '<div class="item-acoes"><button type="button" class="mini-btn perigo" data-remover="vistos:' + i + '">Remover</button></div></fieldset>';
       }).join('') + '<button type="button" class="btn sec add" data-adicionar="vistos">+ Adicionar visto</button>' +
       '<div class="campo-rot">Idiomas</div>' + S.idiomas.map(function (x, i) {
-        return '<div class="dupla linha-idioma">' + campo('Idioma', 'idiomas.' + i + '.idioma', { ph: 'Ex.: English', cls: 'sem-rot' }) + escolha('Nível', 'idiomas.' + i + '.nivel', M.niveis, { cls: 'sem-rot' }) +
+        return '<div class="dupla linha-idioma">' + campo('Idioma', 'idiomas.' + i + '.idioma', { ph: 'Ex.: English', cls: 'sem-rot', lista: M.idiomasLista }) + escolha('Nível', 'idiomas.' + i + '.nivel', M.niveis, { cls: 'sem-rot' }) +
           '<button type="button" class="mini-btn perigo" data-remover="idiomas:' + i + '" aria-label="Remover idioma ' + (i + 1) + '">✕</button></div>';
       }).join('') + '<button type="button" class="btn sec add" data-adicionar="idiomas">+ Adicionar idioma</button>' +
       '<div class="dupla">' + escolha('Fumante', 'dados.fumante', M.fumante, { branco: 'Não mostrar' }) + escolha('Tatuagens', 'dados.tatuagens', M.tatuagens, { branco: 'Não mostrar' }) + '</div>' +
       '<div class="dupla">' + campo("Seaman's book", 'dados.seaman', { opcional: true, ph: 'Ex.: Malta' }) + campo('Carteira de motorista', 'dados.cnh', { opcional: true, ph: 'Ex.: Brazilian (B)' }) + '</div>');
     h += secao(7, 'Certificados', dica('certificados') + chips(dep().certificados, 'cert', S.certificados.map(function (x) { return x.nome; })) +
       S.certificados.map(function (x, i) {
-        return '<fieldset class="item"><legend>Certificado ' + (i + 1) + '</legend>' + campo('Certificado', 'certificados.' + i + '.nome') + mesAnoCampos('Validade', 'certificados.' + i + '.', 'mes', 'ano', true) + acoesItem('certificados', i, S.certificados.length) + '</fieldset>';
+        return '<fieldset class="item"><legend>Certificado ' + (i + 1) + '</legend>' + campo('Certificado', 'certificados.' + i + '.nome', { lista: todosCertificados(), ph: 'Comece a digitar para ver sugestões' }) + mesAnoCampos('Validade', 'certificados.' + i + '.', 'mes', 'ano', true) + acoesItem('certificados', i, S.certificados.length) + '</fieldset>';
       }).join('') + '<button type="button" class="btn sec add" data-adicionar="certificados">+ Adicionar certificado</button>');
     h += secao(8, 'Experiência em Yachts', dica('iates') + S.iates.map(function (x, i) {
       var b = 'iates.' + i + '.';
@@ -534,7 +541,8 @@
     if (PAGO) return '<section class="parte final" id="parte-baixar"><h2>Baixar o meu CV</h2>' +
       (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '') +
       '<div class="pagar"><button type="button" class="btn grande" id="baixar-pdf">Baixar o PDF</button>' +
-      '<p class="leve">Na janela que abrir, escolha <b>Salvar como PDF</b> e deixe as margens em <b>Nenhuma</b>. Pode corrigir e baixar de novo pelo link do seu e-mail.</p></div></section>';
+      '<p class="leve">Na janela que abrir, escolha <b>Salvar como PDF</b> e deixe as margens em <b>Nenhuma</b>. Pode corrigir e baixar de novo pelo link do seu e-mail.</p></div>' +
+      '<div class="proximo"><b>E agora?</b><p>CV pronto é o primeiro passo. Na mentoria eu te acompanho no resto: documentos, onde e como aplicar, entrevistas e o primeiro embarque.</p><a class="btn sec" href="' + RAIZ + 'mentoria/">Conhecer a mentoria</a></div></section>';
     return '<section class="parte final" id="parte-baixar"><h2>Conferir e baixar</h2>' +
       (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães olham primeiro.</div>') +
       '<div class="pagar"><p class="preco">R$ 67</p><p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +

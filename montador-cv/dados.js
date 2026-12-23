@@ -9,16 +9,24 @@ window.MONTADOR = {
     { id: 'faixa2', nome: 'Faixa Dupla', tipo: 'moderno', paleta: 'dourado', lado: true },
     { id: 'minimal', nome: 'Minimal', tipo: 'minimal', paleta: 'perola', lado: false },
     { id: 'tempo', nome: 'Timeline', tipo: 'moderno', paleta: 'menta', lado: true },
-    { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', lado: true, contatoTopo: true }
+    { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', lado: true, contatoTopo: true },
+    { id: 'bloco', nome: 'Bloco', tipo: 'forte', paleta: 'ingles', lado: true },
+    { id: 'compacto', nome: 'Compacto', tipo: 'minimal', paleta: 'gelo', lado: true }
   ],
-  tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal']],
+  tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal'], ['escuro', 'Escuro'], ['claro', 'Claro']],
+  // Modelos com áreas grandes de cor: entram no filtro "Escuro" quando a cor do painel é escura.
+  blocosDeCor: ['lateral', 'faixa', 'faixa2', 'bloco'],
   fontes: [
     { id: 'classica', nome: 'Classic', ft: 'Montserrat, Arial, sans-serif', fx: 'Montserrat, Arial, sans-serif' },
     { id: 'forte', nome: 'Bold', ft: 'Oswald, "Arial Narrow", sans-serif', fx: 'Lato, Arial, sans-serif' },
     { id: 'elegante', nome: 'Serif', ft: '"Playfair Display", Georgia, serif', fx: 'Lato, Arial, sans-serif' },
     { id: 'editorial', nome: 'Editorial', ft: '"Cormorant Garamond", Georgia, serif', fx: 'Montserrat, Arial, sans-serif' },
     { id: 'moderna', nome: 'Modern', ft: 'Raleway, Arial, sans-serif', fx: '"Open Sans", Arial, sans-serif' },
-    { id: 'suave', nome: 'Soft', ft: 'Nunito, Arial, sans-serif', fx: 'Nunito, Arial, sans-serif' }
+    { id: 'suave', nome: 'Soft', ft: 'Nunito, Arial, sans-serif', fx: 'Nunito, Arial, sans-serif' },
+    { id: 'grotesk', nome: 'Grotesk', ft: '"Space Grotesk", Arial, sans-serif', fx: 'Inter, Arial, sans-serif' },
+    { id: 'mono', nome: 'Mono', ft: '"IBM Plex Mono", "Courier New", monospace', fx: '"IBM Plex Sans", Arial, sans-serif' },
+    { id: 'display', nome: 'Display', ft: '"DM Serif Display", Georgia, serif', fx: 'Lato, Arial, sans-serif' },
+    { id: 'compacta', nome: 'Compact', ft: '"Roboto Condensed", "Arial Narrow", sans-serif', fx: 'Roboto, Arial, sans-serif' }
   ],
   // papel = fundo da página, tinta = texto, painel = blocos coloridos, dest = destaque
   paletas: [
@@ -44,29 +52,37 @@ window.MONTADOR = {
   departamentos: {
     deck: {
       nome: 'Deck',
-      cargos: ['Junior Deckhand', 'Deckhand', 'Lead Deckhand', 'Bosun', 'Deck/Engineer', 'Mate', 'Chief Officer', 'Captain', 'Relief Captain'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'RYA Powerboat Level 2', 'RYA VHF/SRC', 'RYA Yachtmaster Offshore', 'Yachtmaster Coastal', 'PWC Instructor', 'Advanced Fire Fighting', 'Medical First Aid'],
-      habilidades: ['Tender driving', 'Line handling', 'Anchoring and mooring', 'Washdowns', 'Teak care', 'Varnishing and paintwork', 'Fibreglass and gelcoat repair', 'Water toys and watersports', 'Diving', 'Navigation and watchkeeping', 'Rope work', 'Tender maintenance']
+      cargos: ['Junior Deckhand', 'Deckhand', 'Lead Deckhand', 'Bosun', 'Deck/Engineer', 'Deck/Stew', 'Tender Driver', 'Watersports Instructor', 'Dive Instructor', '3rd Officer', '2nd Officer', 'Chief Officer', 'Mate', 'Captain', 'Relief Captain'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'RYA Powerboat Level 2', 'RYA Personal Watercraft (PWC)', 'RYA VHF/SRC', 'Yachtmaster Coastal', 'Yachtmaster Offshore', 'GMDSS GOC', 'ECDIS', 'Advanced Fire Fighting', 'Medical First Aid'],
+      todosCertificados: ['RYA Day Skipper', 'Yachtmaster Ocean', 'RYA Powerboat Instructor', 'RYA PWC Instructor', 'OOW (Yachts <3000 GT)', 'Chief Mate (Yachts <3000 GT)', 'Master (Yachts <500 GT)', 'Master (Yachts <3000 GT)', 'HELM (Operational)', 'HELM (Management)', 'GMDSS ROC', 'Medical Care', 'Ship Security Officer', 'PADI Open Water', 'PADI Advanced Open Water', 'PADI Rescue Diver', 'PADI Divemaster', 'PADI Instructor', 'Flybridge / Seabob training', 'Kitesurf Instructor', 'Wakeboard / Waterski Instructor'],
+      habilidades: ['Tender driving', 'Jet tender', 'Chase boat', 'Mooring and anchoring', 'Line handling and splicing', 'Washdowns', 'Teak care', 'Varnishing', 'Paintwork (Awlgrip)', 'Polishing and detailing', 'Gelcoat and fibreglass repair', 'Crane operations', 'Watersports', 'Seabob', 'Wakeboard and waterski', 'Diving operations', 'Fishing', 'Beach set-ups', 'Navigation and watchkeeping', 'Passage planning', 'Radar / ARPA', 'ECDIS', 'GMDSS', 'LSA / FFE maintenance', 'Safety drills', 'ISM / ISPS / MLC', 'Helicopter operations', 'Tender and toys maintenance', 'Crew management', 'Charter operations', 'Refit and new build']
     },
     engenharia: {
       nome: 'Engineering',
-      cargos: ['Junior Engineer', '3rd Engineer', '2nd Engineer', 'Chief Engineer', 'Sole Engineer', 'ETO', 'Motorman'],
+      cargos: ['Junior Engineer', 'Motorman', 'Deck/Engineer', '3rd Engineer', '2nd Engineer', 'Sole Engineer', 'Chief Engineer', 'Relief Chief Engineer', 'ETO', 'AV/IT Officer', 'Project Engineer'],
       certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'AEC 1', 'AEC 2', 'MEOL (Yacht)', 'Y4', 'Y3', 'Advanced Fire Fighting', 'Medical First Aid'],
-      habilidades: ['MTU', 'Caterpillar', 'MAN', 'Generators', 'Watermakers', 'Stabilisers', 'Sewage treatment', 'HVAC and refrigeration', 'Hydraulics', 'Electrical systems', 'Tenders and toys maintenance', 'Welding and fabrication', 'Planned maintenance software', 'Dry dock and refit']
+      todosCertificados: ['MEOL', 'Y2', 'Y1', 'SV EOOW', 'SV Chief Engineer 3000 kW', 'SV Chief Engineer 9000 kW', 'EOOW III/1 Unlimited', '2nd Engineer III/2 Unlimited', 'Chief Engineer III/2 Unlimited', 'ETO III/6', 'High Voltage (Operational)', 'High Voltage (Management)', 'Engine Room Resource Management', 'HELM (Operational)', 'HELM (Management)', 'Fast Rescue Boat', 'Ship Security Officer', 'Marine Engineering Appreciation', 'Workshop Skills', 'RYA Powerboat Level 2', 'RYA VHF/SRC'],
+      habilidades: ['MTU', 'Caterpillar', 'MAN', 'Cummins', 'Generators', 'Northern Lights', 'Kohler', 'Shafts and gearboxes', 'Stabilisers', 'Watermakers', 'Sewage treatment', 'HVAC and refrigeration', 'Hydraulics', 'Fuel and oil separators', 'Electrical systems', 'PLC and automation', 'Alarm and monitoring (AMS)', 'Fire suppression (Hi-Fog)', 'AV/IT and networks', 'VSAT', 'Tenders and toys maintenance', 'Welding and fabrication', 'Planned maintenance (IDEA, AMOS, Triton)', 'Spare parts ordering and budgets', 'Class and flag surveys', 'Dry dock and refit', 'New build']
     },
     interior: {
       nome: 'Interior',
-      cargos: ['Junior Stewardess', 'Junior Steward', 'Stewardess', 'Steward', '2nd Stewardess', 'Chief Stewardess', 'Purser', 'Housekeeper', 'Laundry Stewardess', 'Masseuse / Beauty Therapist', 'Nanny'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'WSET Level 1', 'WSET Level 2', 'Barista course', 'GUEST Interior course', 'Medical First Aid'],
-      habilidades: ['Guest service', 'Silver service', 'Table setting', 'Housekeeping', 'Laundry and pressing', 'Turndown service', 'Wine service', 'Cocktails', 'Barista coffee', 'Flower arranging', 'Inventory', 'Discretion']
+      cargos: ['Junior Stewardess', 'Junior Steward', 'Stewardess', 'Steward', '3rd Stewardess', '2nd Stewardess', 'Chief Stewardess', 'Head of Housekeeping', 'Head of Service', 'Interior Manager', 'Purser', 'Butler', 'Housekeeper', 'Laundry Stewardess', 'Spa / Beauty Therapist', 'Nanny'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'Crowd Management', 'GUEST Interior course', 'Silver Service course', 'WSET Level 1', 'WSET Level 2', 'Barista course', 'Medical First Aid'],
+      todosCertificados: ['Crisis Management and Human Behaviour', 'WSET Level 3', 'Mixology / Cocktail course', 'Housekeeping course', 'Butler course', 'Flower arranging course', 'Massage therapy diploma', 'Beauty therapy diploma', 'Paediatric First Aid', 'Childcare qualification', 'Purser course', 'PADI Open Water'],
+      habilidades: ['Silver service', 'Plated service', 'Family style', 'Buffet', 'Butler service', 'Table settings and tablescapes', 'Napkin folding', 'Theme nights and events', 'Turndown service', 'Cabin detailing', 'Surface care (marble, wood, leather)', 'Wardrobe and valet', 'Laundry and pressing', 'Stain removal', 'Sewing and mending', 'Wine and champagne service', 'Cocktails and mixology', 'Barista and latte art', 'Cigar service', 'Flower arranging', 'Massage', 'Hair and nails', 'Provisioning', 'Inventory', 'Budgets and accounts', 'Uniforms', 'Crew rotas', 'Interior SOPs', 'Crew travel and logistics', 'Guest preference sheets', 'Childcare', 'Crew cooking', 'Deck assist', 'Discretion']
     },
     galley: {
       nome: 'Galley',
-      cargos: ['Crew Chef', 'Sole Chef', 'Sous Chef', 'Head Chef', 'Cook / Stewardess'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'Food Hygiene Level 3', "Ship's Cook Certificate", 'Medical First Aid'],
-      habilidades: ['Menu planning', 'Fine dining', 'Dietary requirements', 'Vegan and vegetarian', 'Provisioning', 'Crew meals', 'Pastry', 'Bread', 'Sushi', 'Galley hygiene', 'Budget control']
+      cargos: ['Crew Chef', 'Sole Chef', 'Chef de Partie', 'Pastry Chef', 'Sous Chef', 'Head Chef', 'Executive Chef', 'Cook / Stewardess', 'Galley Hand'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'Food Hygiene Level 3', "Ship's Cook Certificate", 'Culinary diploma', 'Medical First Aid'],
+      todosCertificados: ['Food Hygiene Level 4', 'HACCP Level 3', 'Allergen awareness', 'Pastry diploma', 'WSET Level 2', 'Nutrition course'],
+      habilidades: ['Mediterranean', 'French', 'Italian', 'Asian', 'Japanese and sushi', 'Middle Eastern', 'Brazilian', 'Plant-based and vegan', 'Gluten-free and allergies', 'Healthy and keto', 'Pastry and baking', 'Bread', 'Fine dining', 'Canapés', 'BBQ', 'Crew meals', 'Menu planning', 'Provisioning abroad', 'Galley budget', 'Food safety and HACCP', 'Inventory', 'Galley hygiene']
     }
   },
+  // Certificados que valem para qualquer área (sugestões ao digitar o nome do certificado).
+  certificadosGerais: ['STCW Basic Safety', 'STCW Refresher', 'ENG1 Medical', 'PSA (Security Awareness)', 'PDSD (Designated Security Duties)', 'Proficiency in Survival Craft (PSCRB)', 'Advanced Fire Fighting', 'Medical First Aid', 'Crowd Management', 'Food Hygiene Level 2', 'RYA Powerboat Level 2', 'RYA VHF/SRC'],
+  idiomasLista: ['English', 'Portuguese', 'Spanish', 'French', 'Italian', 'German', 'Dutch', 'Greek', 'Croatian', 'Russian', 'Ukrainian', 'Polish', 'Turkish', 'Arabic', 'Hebrew', 'Swedish', 'Norwegian', 'Danish', 'Afrikaans', 'Chinese (Mandarin)', 'Japanese', 'Korean', 'Hindi', 'Tagalog'],
+  nacionalidades: ['Brazilian', 'Portuguese', 'Argentinian', 'Chilean', 'Colombian', 'Mexican', 'Uruguayan', 'Paraguayan', 'Peruvian', 'Venezuelan', 'American', 'Canadian', 'British', 'Irish', 'Spanish', 'Italian', 'French', 'German', 'Dutch', 'Belgian', 'Swiss', 'Austrian', 'Greek', 'Croatian', 'Montenegrin', 'Maltese', 'Polish', 'Czech', 'Slovak', 'Hungarian', 'Romanian', 'Bulgarian', 'Serbian', 'Slovenian', 'Estonian', 'Latvian', 'Lithuanian', 'Finnish', 'Swedish', 'Norwegian', 'Danish', 'Russian', 'Ukrainian', 'Turkish', 'South African', 'Australian', 'New Zealander', 'Filipino', 'Indian', 'Japanese'],
 
   // Opções que vão para o CV (em inglês)
   disponibilidade: ['Immediately', "2 weeks' notice", '1 month', '2 months'],
@@ -78,7 +94,7 @@ window.MONTADOR = {
   vistos: ['US B1/B2', 'US C1/D', 'Schengen', 'EU passport', 'UK passport', 'Australian visa', 'Other'],
   niveis: ['Native', 'Fluent', 'Good', 'Basic'],
   tiposBarco: ['M/Y', 'S/Y', 'Explorer', 'Catamaran', 'Support yacht'],
-  saidas: ['End of contract', 'End of season', 'Yacht sold', 'Career progression', 'Personal reasons'],
+  saidas: ['End of contract', 'End of season', 'Yacht sold', 'Yacht in refit', 'Relief finished', 'Career progression', 'Personal reasons', 'Other'],
   meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 
   // Dicas de cada parte (para a Bárbara revisar).
