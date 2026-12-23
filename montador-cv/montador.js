@@ -556,7 +556,7 @@
     return '<section class="parte final" id="parte-baixar"><h2>Conferir e baixar</h2>' +
       (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães olham primeiro.</div>') +
       '<div class="pagar"><p class="preco">' + PRECO + '</p>' + (TESTE_GRATIS ? '<p><b>Versão de teste: de graça para você.</b> Depois me conta o que achou?</p>' : '') + '<p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +
-      '<button type="button" class="btn grande" id="pagar">Pagar e baixar o meu CV</button>' +
+      '<button type="button" class="btn grande" id="pagar">' + (TESTE_GRATIS ? 'Baixar o meu CV de graça' : 'Pagar e baixar o meu CV') + '</button>' +
       '<p class="leve">Prefere que a gente monte por você, com diagnóstico do seu perfil? Conheça a <a href="../curriculo/">Criação de Currículo</a>.</p></div>' +
       '<button type="button" class="mini-btn perigo recomecar" id="recomecar">Começar de novo</button></section>';
   }
