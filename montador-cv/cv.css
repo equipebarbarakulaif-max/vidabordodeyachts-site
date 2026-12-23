@@ -1,0 +1,147 @@
+/* Visual do CV (A4 a 96 dpi: 794 x 1123 px). As variáveis vêm da paleta, da letra e dos ajustes escolhidos. */
+.cv {
+  --lado-bg: color-mix(in srgb, var(--painel) 8%, var(--papel));
+  --tit: var(--tinta);
+  position: relative; width: 794px; min-height: 1123px; overflow: hidden;
+  display: grid; grid-template-rows: auto 1fr; align-items: start;
+  background: var(--papel); color: var(--tinta);
+  font-family: var(--fx); font-size: calc(10.5px * var(--esc)); line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.cv * { box-sizing: border-box; }
+.cv > * { align-self: stretch; position: relative; }
+.cv p { margin: 0; }
+.cv ul { margin: 0; padding-left: 14px; }
+.cv li { margin: 0 0 2px; }
+.cv li::marker { color: var(--dest); }
+
+/* Nome e cargo */
+.cv-nome { padding: 40px 36px 14px; }
+.cv .nome { margin: 0; font-family: var(--ft); font-weight: 700; font-size: calc(32px * var(--esc)); line-height: 1.05; letter-spacing: .3px; color: var(--tit); }
+.cv.nome-maiusc .nome { text-transform: uppercase; }
+.cv .cargo { margin-top: 6px; color: var(--dest); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: calc(11.5px * var(--esc)); }
+
+/* Foto */
+.cv-foto { padding: 30px 26px 10px; display: flex; justify-content: center; align-items: flex-start; }
+.cv-foto img, .cv-foto .sem { width: var(--foto); height: var(--foto); object-fit: cover; border: 4px solid var(--dest); background: color-mix(in srgb, var(--tinta) 12%, var(--papel)); }
+.cv-foto .sem { display: block; }
+.cv.foto-circulo .cv-foto img, .cv.foto-circulo .cv-foto .sem { border-radius: 50%; }
+.cv.foto-arredondada .cv-foto img, .cv.foto-arredondada .cv-foto .sem { border-radius: 16px; }
+.cv.foto-quadrada .cv-foto img, .cv.foto-quadrada .cv-foto .sem { border-radius: 0; }
+.cv.foto-nenhuma .cv-foto { display: none; }
+
+/* Seções */
+.cv-lado, .cv-principal { padding: 8px 26px 34px; }
+.cv-principal { padding: 8px 36px 40px; }
+.cv .sec { margin-bottom: calc(15px * var(--esp)); break-inside: avoid; }
+.cv .sec h2 { margin: 0 0 calc(7px * var(--esp)); font-family: var(--ft); font-weight: 700; font-size: calc(12px * var(--esc)); letter-spacing: 1.4px; color: var(--tit); }
+.cv.tit-maiusc .sec h2 { text-transform: uppercase; }
+.cv-principal .sec h2 { font-size: calc(13.5px * var(--esc)); }
+.cv .sec h2::after { content: ""; display: block; width: 34px; height: 2px; margin-top: 4px; background: var(--dest); }
+.cv .resumo { color: var(--suave); }
+.cv .itens { list-style: none; padding: 0; }
+.cv .itens li { padding-left: 12px; position: relative; }
+.cv .itens li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--dest); }
+.cv .itens small { color: var(--suave); }
+.cv .contato { list-style: none; padding: 0; display: grid; gap: 4px; }
+.cv .contato li { display: flex; gap: 7px; align-items: center; font-weight: 600; word-break: break-word; }
+.cv .contato svg { flex: 0 0 auto; width: 12px; height: 12px; fill: var(--dest); }
+
+/* Experiências */
+.cv .exp { margin-bottom: calc(10px * var(--esp)); break-inside: avoid; }
+.cv .exp-tit { font-weight: 700; text-transform: uppercase; letter-spacing: .3px; font-size: calc(10.5px * var(--esc)); color: var(--tit); }
+.cv .exp-tit .data { color: var(--dest); }
+.cv .exp ul { margin-top: 3px; color: var(--suave); }
+
+/* Contato no topo (modelos de uma coluna) */
+.cv .contato-topo { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; list-style: none; padding: 0; font-weight: 600; font-size: calc(10px * var(--esc)); }
+.cv .contato-topo li { display: flex; gap: 6px; align-items: center; }
+.cv .contato-topo svg { width: 11px; height: 11px; fill: var(--dest); }
+
+/* ===== 1. Assinatura: o layout do CV da Bárbara ===== */
+.L-assinatura { grid-template-columns: 268px 1fr; grid-template-areas: "foto nome" "lado principal"; }
+.L-assinatura .cv-foto, .L-assinatura .cv-lado { background: var(--lado-bg); }
+.L-assinatura .cv-foto { padding-top: 34px; position: relative; }
+.L-assinatura .cv-foto img, .L-assinatura .cv-foto .sem { position: relative; z-index: 1; } /* a foto fica na frente da faixa */
+.L-assinatura .cv-foto::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 104px; background: var(--painel); }
+.L-assinatura .cv-nome { padding-top: 46px; }
+.L-assinatura .cv-nome::after { content: ""; display: block; height: 1px; margin-top: 16px; background: color-mix(in srgb, var(--tinta) 45%, transparent); }
+.L-assinatura::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: var(--painel); }
+
+/* ===== 2. Lateral colorida ===== */
+.L-lateral { grid-template-columns: 258px 1fr; grid-template-areas: "foto nome" "lado principal"; }
+.L-lateral .cv-foto, .L-lateral .cv-lado { background: var(--painel); color: var(--painel-tinta); --tit: var(--painel-tinta); }
+.L-lateral .cv-lado .resumo, .L-lateral .cv-lado .itens small { color: color-mix(in srgb, var(--painel-tinta) 75%, transparent); }
+.L-lateral .cv-foto { padding-top: 40px; }
+.L-lateral .cv-nome { padding-top: 56px; }
+
+/* ===== 3. Lateral à direita ===== */
+.L-direita { grid-template-columns: 1fr 250px; grid-template-areas: "nome foto" "principal lado"; }
+.L-direita .cv-foto, .L-direita .cv-lado { background: var(--lado-bg); border-left: 3px solid var(--dest); }
+.L-direita .cv-nome { padding-top: 56px; }
+
+/* ===== 4. Faixa no topo, uma coluna ===== */
+.L-faixa { grid-template-columns: auto 1fr; grid-template-areas: "foto nome" "principal principal"; }
+.L-faixa .cv-foto, .L-faixa .cv-nome { background: var(--painel); color: var(--painel-tinta); --tit: var(--painel-tinta); }
+.L-faixa .cv-foto { padding: 28px 8px 28px 44px; }
+.L-faixa .cv-nome { padding: 34px 44px 28px 22px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.L-faixa .cv-principal { padding: 26px 44px 40px; }
+
+/* ===== 5. Faixa no topo, duas colunas ===== */
+.L-faixa2 { grid-template-columns: auto 1fr 236px; grid-template-areas: "foto nome nome" "principal principal lado"; }
+.L-faixa2 .cv-foto, .L-faixa2 .cv-nome { background: var(--painel); color: var(--painel-tinta); --tit: var(--painel-tinta); }
+.L-faixa2 .cv-foto { padding: 26px 8px 26px 40px; }
+.L-faixa2 .cv-nome { padding: 34px 40px 26px 20px; display: flex; flex-direction: column; justify-content: center; }
+.L-faixa2 .cv-principal { padding: 24px 26px 40px 40px; }
+.L-faixa2 .cv-lado { padding-top: 24px; background: var(--lado-bg); }
+
+/* ===== 6. Minimalista ===== */
+.L-minimal { grid-template-columns: 1fr auto; grid-template-areas: "nome foto" "principal principal"; }
+.L-minimal .cv-nome { padding: 48px 0 18px 54px; border-bottom: 2px solid var(--dest); margin-right: 0; }
+.L-minimal .cv-foto { padding: 40px 54px 18px 20px; border-bottom: 2px solid var(--dest); }
+.L-minimal .cv-principal { padding: 26px 54px 40px; }
+.L-minimal .sec h2::after { display: none; }
+.L-minimal .sec h2 { color: var(--dest); }
+
+/* ===== 7. Linha do tempo ===== */
+.L-tempo { grid-template-columns: 250px 1fr; grid-template-areas: "foto nome" "lado principal"; }
+.L-tempo .cv-foto, .L-tempo .cv-lado { border-right: 2px solid var(--dest); }
+.L-tempo .cv-nome { padding-top: 54px; }
+.L-tempo .exp { border-left: 2px solid color-mix(in srgb, var(--dest) 40%, transparent); padding-left: 14px; margin-left: 4px; }
+.L-tempo .exp::before { content: ""; position: absolute; left: -6px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--dest); }
+.L-tempo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--painel); }
+
+/* ===== 8. Centralizado ===== */
+.L-centro { grid-template-columns: 1fr 236px; grid-template-areas: "foto foto" "nome nome" "principal lado"; grid-template-rows: auto auto 1fr; }
+.L-centro .cv-foto { padding-top: 40px; }
+.L-centro .cv-nome { text-align: center; padding: 10px 50px 20px; }
+.L-centro .cv-nome::after { content: ""; display: block; width: 120px; height: 3px; margin: 16px auto 0; border-top: 1px solid var(--dest); border-bottom: 1px solid var(--dest); }
+.L-centro .contato-topo { justify-content: center; }
+.L-centro .cv-principal { padding: 10px 26px 40px 50px; }
+.L-centro .cv-lado { padding: 10px 40px 34px 10px; }
+.L-centro .sec h2::after { width: 100%; height: 1px; opacity: .6; }
+
+/* ===== 9. Bloco de cor à direita ===== */
+.L-bloco { grid-template-columns: 1fr 258px; grid-template-areas: "nome foto" "principal lado"; }
+.L-bloco .cv-foto, .L-bloco .cv-lado { background: var(--painel); color: var(--painel-tinta); --tit: var(--painel-tinta); }
+.L-bloco .cv-lado .resumo, .L-bloco .cv-lado .itens small { color: color-mix(in srgb, var(--painel-tinta) 75%, transparent); }
+.L-bloco .cv-foto { padding-top: 40px; }
+.L-bloco .cv-nome { padding: 56px 30px 0 46px; }
+.L-bloco .cv-nome::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 16px; background: var(--dest); }
+.L-bloco .cv-principal { padding-left: 46px; }
+
+/* ===== 10. Compacto: cabeçalho em faixa clara, foto pequena, coluna estreita ===== */
+.L-compacto { grid-template-columns: 212px 1fr; grid-template-areas: "foto nome" "lado principal"; }
+.L-compacto .cv-foto, .L-compacto .cv-nome { background: var(--lado-bg); border-bottom: 3px solid var(--dest); }
+.L-compacto .cv-foto { padding: 22px 16px 18px 30px; justify-content: flex-start; }
+.L-compacto .cv-foto img, .L-compacto .cv-foto .sem { width: min(var(--foto), 112px); height: min(var(--foto), 112px); }
+.L-compacto .cv-nome { padding: 30px 30px 18px 8px; display: flex; flex-direction: column; justify-content: center; }
+.L-compacto .cv-lado { border-right: 1px solid color-mix(in srgb, var(--tinta) 15%, transparent); padding-left: 30px; }
+.L-compacto .sec { margin-bottom: calc(11px * var(--esp)); }
+
+.cv-foto { grid-area: foto; } .cv-nome { grid-area: nome; } .cv-lado { grid-area: lado; } .cv-principal { grid-area: principal; }
+.cv .exp-meta { color: var(--suave); font-size: calc(9.5px * var(--esc)); margin-top: 1px; font-style: italic; }
+
+/* Prévia protegida: só a parte que a pessoa está preenchendo fica nítida (o texto borrado também vem embaralhado). */
+.cv .borrada > :not(h2) { filter: blur(3.2px); opacity: .85; }
+.cv .contato-topo.borrada { filter: blur(3.2px); }
