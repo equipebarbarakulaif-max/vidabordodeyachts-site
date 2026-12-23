@@ -555,7 +555,7 @@
       '<div class="proximo"><b>E agora?</b><p>CV pronto é o primeiro passo. Na mentoria eu te acompanho no resto: documentos, onde e como aplicar, entrevistas e o primeiro embarque.</p><a class="btn sec" href="' + RAIZ + 'mentoria/">Conhecer a mentoria</a></div></section>';
     return '<section class="parte final" id="parte-baixar"><h2>Conferir e baixar</h2>' +
       (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães olham primeiro.</div>') +
-      '<div class="pagar"><p class="preco">R$ 67</p><p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +
+      '<div class="pagar"><p class="preco">' + PRECO + '</p>' + (TESTE_GRATIS ? '<p><b>Versão de teste: de graça para você.</b> Depois me conta o que achou?</p>' : '') + '<p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +
       '<button type="button" class="btn grande" id="pagar">Pagar e baixar o meu CV</button>' +
       '<p class="leve">Prefere que a gente monte por você, com diagnóstico do seu perfil? Conheça a <a href="../curriculo/">Criação de Currículo</a>.</p></div>' +
       '<button type="button" class="mini-btn perigo recomecar" id="recomecar">Começar de novo</button></section>';
@@ -716,18 +716,22 @@
   });
 
   /* ================= Pagamento (R$ 67) ================= */
+  // Teste fechado: o CV sai de graça (preço riscado). No lançamento: false aqui e TESTE_GRATIS = false no CRM (src/lib/montador.ts).
+  var TESTE_GRATIS = true;
+  var PRECO = TESTE_GRATIS ? '<s>R$ 67</s> R$ 0' : 'R$ 67';
+  if (TESTE_GRATIS) document.querySelectorAll('[data-preco]').forEach(function (el) { el.innerHTML = el.getAttribute('data-preco') + PRECO; });
   var espera = null;
   function abrirPagamento() {
     var d = $('dialogo'), p = S.pessoal, c = S.contato;
     if (S.exemplo) { d.innerHTML = '<h2>Falta o seu CV</h2><p>A prévia ainda está com os dados de exemplo. Apague o exemplo e preencha com os seus dados antes de pagar.</p><button type="button" class="btn" id="fechar-dialogo">Voltar</button>'; d.showModal(); return; }
-    d.innerHTML = '<form id="form-pagar" novalidate><h2>Pagar e baixar · R$ 67</h2>' +
-      '<p class="leve">O link para baixar o PDF chega no seu e-mail assim que o pagamento for aprovado. Pode corrigir e baixar de novo durante 30 dias.</p>' +
+    d.innerHTML = '<form id="form-pagar" novalidate><h2>' + (TESTE_GRATIS ? 'Baixar o meu CV · ' : 'Pagar e baixar · ') + PRECO + '</h2>' +
+      '<p class="leve">' + (TESTE_GRATIS ? 'O seu CV abre na hora e o link para baixar também chega no seu e-mail.' : 'O link para baixar o PDF chega no seu e-mail assim que o pagamento for aprovado.') + ' Pode corrigir e baixar de novo durante 30 dias.</p>' +
       '<label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required value="' + esc(p.nome) + '"></label>' +
       '<label class="campo"><span>E-mail (o link chega aqui)</span><input name="email" type="email" autocomplete="email" required value="' + esc(c.email) + '"></label>' +
       '<label class="campo"><span>WhatsApp com DDD</span><input name="whatsapp" type="tel" autocomplete="tel" required value="' + esc(c.telefone) + '"></label>' +
       '<label class="marcar"><input type="checkbox" name="aceite" required><span>Li a <a href="' + RAIZ + 'privacidade/" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo receber o link e os avisos deste pedido por e-mail e WhatsApp.</span></label>' +
       '<p class="erro-pagar" id="erro-pagar" role="alert"></p>' +
-      '<div class="dialogo-acoes"><button type="button" class="btn sec" id="fechar-dialogo">Voltar</button><button type="submit" class="btn">Ir para o pagamento</button></div></form>';
+      '<div class="dialogo-acoes"><button type="button" class="btn sec" id="fechar-dialogo">Voltar</button><button type="submit" class="btn">' + (TESTE_GRATIS ? 'Liberar o meu CV' : 'Ir para o pagamento') + '</button></div></form>';
     d.showModal();
   }
   document.addEventListener('submit', function (e) {
@@ -739,17 +743,18 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro.textContent = 'Confira o e-mail: é para ele que vai o link.'; f.email.focus(); return; }
     if (zap.replace(/\D/g, '').length < 10) { erro.textContent = 'Coloque o WhatsApp com DDD.'; f.whatsapp.focus(); return; }
     if (!f.aceite.checked) { erro.textContent = 'Marque a autorização para a gente poder mandar o link.'; f.aceite.focus(); return; }
-    erro.textContent = ''; botao.disabled = true; botao.textContent = 'Abrindo o pagamento…';
+    erro.textContent = ''; botao.disabled = true; botao.textContent = TESTE_GRATIS ? 'Liberando…' : 'Abrindo o pagamento…';
     chamar('pedido', { nome: nome, email: email, whatsapp: zap, aceite: true, cv: S }).then(function (r) {
       if (!r.ok) throw nosso(r.erro);
       telaPix(r, email);
     }).catch(function (e) {
       erro.textContent = e.nosso ? e.message : 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.';
-      botao.disabled = false; botao.textContent = 'Ir para o pagamento';
+      botao.disabled = false; botao.textContent = TESTE_GRATIS ? 'Liberar o meu CV' : 'Ir para o pagamento';
     });
   });
   function telaPix(r, email) {
     var d = $('dialogo');
+    if (r.pago) { location.href = 'baixar/?p=' + r.id + '&t=' + encodeURIComponent(r.token) + (params.get('crm') ? '&crm=' + encodeURIComponent(CRM) : ''); return; }
     var pix = r.pix ? '<div class="pix"><b>Pix · R$ 67</b><p class="leve">Copie o código e pague no app do seu banco. A confirmação é automática.</p>' +
       '<textarea readonly id="pix-codigo" aria-label="Código Pix copia e cola">' + esc(r.pix.copiaCola) + '</textarea>' +
       '<button type="button" class="btn" id="copiar-pix">Copiar código Pix</button>' + (r.pix.link ? ' <a class="leve" href="' + esc(r.pix.link) + '" target="_blank" rel="noopener">Ver o QR Code</a>' : '') + '</div>' : '';
