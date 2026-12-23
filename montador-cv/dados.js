@@ -2,20 +2,20 @@
 window.MONTADOR = {
   // Estruturas de página. "tipo" alimenta os filtros; "paleta" é a cor do próprio modelo.
   layouts: [
-    { id: 'assinatura', nome: 'Assinatura', tipo: 'classico', paleta: 'vab', lado: true },
+    { id: 'assinatura', nome: 'Assinatura', tipo: 'classico', paleta: 'vab', escura: 'marinho', lado: true },
     { id: 'lateral', nome: 'Lateral', tipo: 'forte', paleta: 'ceu', escura: 'marinho-claro', lado: true },
-    { id: 'direita', nome: 'Direita', tipo: 'moderno', paleta: 'oceano', lado: true },
+    { id: 'direita', nome: 'Direita', tipo: 'moderno', paleta: 'oceano', escura: 'teal', lado: true },
     { id: 'faixa', nome: 'Faixa', tipo: 'forte', paleta: 'areia-clara', escura: 'oceano', lado: false },
     { id: 'faixa2', nome: 'Faixa Dupla', tipo: 'moderno', paleta: 'nevoa', escura: 'dourado', lado: true },
-    { id: 'minimal', nome: 'Minimal', tipo: 'minimal', paleta: 'perola', lado: false },
-    { id: 'tempo', nome: 'Timeline', tipo: 'moderno', paleta: 'menta', lado: true },
-    { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', lado: true, contatoTopo: true },
+    { id: 'minimal', nome: 'Minimal', tipo: 'minimal', paleta: 'perola', escura: 'marinho', lado: false },
+    { id: 'tempo', nome: 'Timeline', tipo: 'moderno', paleta: 'menta', escura: 'teal', lado: true },
+    { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', escura: 'marinho', lado: true, contatoTopo: true },
     { id: 'bloco', nome: 'Bloco', tipo: 'forte', paleta: 'salvia', escura: 'ingles', lado: true },
-    { id: 'compacto', nome: 'Compacto', tipo: 'minimal', paleta: 'gelo', lado: true }
+    { id: 'compacto', nome: 'Compacto', tipo: 'minimal', paleta: 'gelo', escura: 'teal', lado: true }
   ],
-  tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal'], ['escuro', 'Escuro'], ['claro', 'Claro']],
-  // Todos os modelos vêm claros. Os que têm bloco grande de cor têm também uma versão escura ("escura"),
-  // que só aparece no filtro "Escuro" (marinho, azul e verde; nada de preto).
+  tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal']],
+  // Todos os modelos vêm claros; "escura" é a versão escura de cada um (botão "Versão escura" em Cores).
+  // Nada de preto: marinho, azul e verde-petróleo.
   fontes: [
     { id: 'classica', nome: 'Classic', ft: 'Montserrat, Arial, sans-serif', fx: 'Montserrat, Arial, sans-serif' },
     { id: 'forte', nome: 'Bold', ft: 'Oswald, "Arial Narrow", sans-serif', fx: 'Lato, Arial, sans-serif' },
@@ -48,9 +48,8 @@ window.MONTADOR = {
     { id: 'grafite', nome: 'Grafite', papel: '#ffffff', tinta: '#202326', suave: '#5f656b', painel: '#2b2f33', painelTinta: '#ffffff', dest: '#4aa8e0' },
     { id: 'dourado', nome: 'Marinho e Dourado', papel: '#ffffff', tinta: '#1f2a37', suave: '#5b6470', painel: '#002445', painelTinta: '#ffffff', dest: '#b08d57' },
     { id: 'bordo', nome: 'Bordô', papel: '#fffdfb', tinta: '#2a1d20', suave: '#6a5a5d', painel: '#4a1626', painelTinta: '#ffffff', dest: '#d9a441' },
-    { id: 'noite', nome: 'Preto Noite (escuro)', papel: '#161a20', tinta: '#e9ecf0', suave: '#a7afb9', painel: '#0d1014', painelTinta: '#e9ecf0', dest: '#e0574f' },
     { id: 'marinho', nome: 'Marinho (escuro)', papel: '#002445', tinta: '#eef2f6', suave: '#aab9c9', painel: '#001a33', painelTinta: '#ffffff', dest: '#BAA28C' },
-    { id: 'teal', nome: 'Oceano Profundo (escuro)', papel: '#0f2a30', tinta: '#e6f0f1', suave: '#9fb9bd', painel: '#0a1d21', painelTinta: '#e6f0f1', dest: '#f0a35e' }
+    { id: 'teal', nome: 'Oceano Profundo (escuro)', papel: '#134a55', tinta: '#eef6f7', suave: '#b3cdd1', painel: '#0e3a43', painelTinta: '#e6f0f1', dest: '#f0a35e' }
   ],
   destaques: ['#E8C26A', '#F4A259', '#F26C4F', '#E5484D', '#E86FA6', '#7C5CFF', '#2F6FA3', '#0082A0', '#5AC8FA', '#1FA2A6', '#2E9E6B', '#AB8946', '#BAA28C', '#111111'],
 

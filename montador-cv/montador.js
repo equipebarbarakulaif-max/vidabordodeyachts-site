@@ -159,11 +159,10 @@
   }
   // Escuro: fundo da página escuro, ou modelo com área grande de cor escura (com a cor escolhida agora).
   function luz(hex) { var n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000; }
-  // Paleta escura de algum modelo (a versão do filtro "Escuro")?
-  function ehEscura(id) { return !!id && M.layouts.some(function (l) { return l.escura === id; }); }
-  // Paleta para os modelos claros: a que a pessoa escolheu, menos se for uma versão escura.
-  function paletaClara() { return ehEscura(S.visual.paleta) ? '' : S.visual.paleta; }
-  function paletaDe(v) { return achar(M.paletas, v.paleta || achar(M.layouts, v.layout).paleta); }
+  // "Versão escura" (v.escuro): usa a paleta escura do próprio modelo, então continua valendo ao trocar de modelo.
+  function paletaDe(v) {
+    if (v.escuro && !v.paleta) { var l = achar(M.layouts, v.layout); if (l.escura) return achar(M.paletas, l.escura); }
+    return achar(M.paletas, v.paleta || achar(M.layouts, v.layout).paleta); }
   function variaveis(v) {
     var pal = paletaDe(v), fon = achar(M.fontes, v.fonte);
     return '--papel:' + pal.papel + ';--tinta:' + pal.tinta + ';--suave:' + pal.suave + ';--painel:' + pal.painel + ';--painel-tinta:' + pal.painelTinta +
@@ -330,7 +329,7 @@
     tMini = setTimeout(function () {
       document.querySelectorAll('[data-mini]').forEach(function (el) {
         var v = clonar(S.visual), m = el.getAttribute('data-mini').split('|');
-        v.layout = m[0]; v.fonte = m[1]; v.paleta = m[2] || paletaClara();
+        v.layout = m[0]; v.fonte = m[1];
         el.innerHTML = htmlCV(v);
         proteger(el, []);
       });
@@ -395,12 +394,10 @@
 
   function parteModelo() {
     var combos = [];
-    // Primeiro todos os claros; depois as versões escuras dos modelos com bloco de cor.
-    M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f, p: '' }); }); });
-    M.layouts.forEach(function (l) { if (l.escura) M.fontes.forEach(function (f) { combos.push({ l: l, f: f, p: l.escura, escuro: true }); }); });
+    M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f }); }); });
     var total = combos.length;
     var filtrados = combos.filter(function (c) {
-      var tipoOk = filtroTipo === 'escuro' ? c.escuro : filtroTipo === 'claro' ? !c.escuro : (!filtroTipo || c.l.tipo === filtroTipo);
+      var tipoOk = !filtroTipo || c.l.tipo === filtroTipo;
       return tipoOk && (!filtroLayout || c.l.id === filtroLayout);
     });
     var mostrar = verTodos ? filtrados : filtrados.slice(0, 12);
@@ -410,16 +407,21 @@
       '<div class="campo filtro-estrutura"><label for="filtro-layout" class="sr">Estrutura</label><select id="filtro-layout"><option value="">Todas as estruturas</option>' +
       M.layouts.map(function (l) { return '<option value="' + l.id + '"' + (filtroLayout === l.id ? ' selected' : '') + '>' + l.nome + '</option>'; }).join('') + '</select></div>';
     var grade = '<div class="grade-modelos">' + mostrar.map(function (c) {
-      var on = v.layout === c.l.id && v.fonte === c.f.id && (c.escuro ? v.paleta === c.p : !ehEscura(v.paleta));
-      var chave = c.l.id + '|' + c.f.id + '|' + c.p;
-      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Modelo ' + c.l.nome + (c.escuro ? ' escuro' : '') + ', letra ' + c.f.nome + '" data-modelo="' + chave + '"><span class="mini-moldura" aria-hidden="true"><span class="mini" data-mini="' + chave + '"></span></span><b>' + c.l.nome + (c.escuro ? ' escuro' : '') + '</b><small>' + c.f.nome + '</small></button>';
+      var on = v.layout === c.l.id && v.fonte === c.f.id;
+      var chave = c.l.id + '|' + c.f.id;
+      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Modelo ' + c.l.nome + ', letra ' + c.f.nome + '" data-modelo="' + chave + '"><span class="mini-moldura" aria-hidden="true"><span class="mini" data-mini="' + chave + '"></span></span><b>' + c.l.nome + '</b><small>' + c.f.nome + '</small></button>';
     }).join('') + '</div>' +
-      (filtrados.length > 12 ? '<button type="button" class="btn sec ver-todos" id="ver-todos">' + (verTodos ? 'Mostrar menos' : 'Mostrar todos os ' + filtrados.length) + '</button>' : '');
-    var pal = '<div class="grade-paletas"><button type="button" class="paleta' + (!v.paleta ? ' on' : '') + '" data-paleta=""><span class="bola" style="background:conic-gradient(#002445 0 25%,#BAA28C 0 50%,#ffffff 0 75%,#0082A0 0)"></span>Cores do modelo</button>' +
-      M.paletas.map(function (p) {
-        var on = v.paleta === p.id;
-        return '<button type="button" class="paleta' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-paleta="' + p.id + '"><span class="bola" style="background:linear-gradient(135deg,' + p.papel + ' 50%,' + p.painel + ' 50%);box-shadow:inset 0 0 0 4px ' + p.dest + '"></span>' + p.nome + '</button>';
-      }).join('') + '</div>';
+      (filtrados.length > 12 ? '<button type="button" class="btn sec ver-todos" id="ver-todos">' + (verTodos ? 'Mostrar menos' : 'Mostrar todos os ' + filtrados.length) + '</button>' : '') +
+      '<p class="leve dica-escuro">Quer o modelo escuro? Em <b>Cores</b>, logo abaixo, escolha <b>Versão escura</b>. Vale para todos os modelos.</p>';
+    var lay = achar(M.layouts, v.layout), claro = achar(M.paletas, lay.paleta), esc = achar(M.paletas, lay.escura || lay.paleta);
+    function bola(p) { return '<span class="bola" style="background:linear-gradient(135deg,' + p.papel + ' 50%,' + p.painel + ' 50%);box-shadow:inset 0 0 0 4px ' + p.dest + '"></span>'; }
+    function botaoPaleta(p) { var on = v.paleta === p.id; return '<button type="button" class="paleta' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-paleta="' + p.id + '">' + bola(p) + p.nome + '</button>'; }
+    var escuras = M.paletas.filter(function (p) { return luz(p.papel) < 0.4; }), claras = M.paletas.filter(function (p) { return luz(p.papel) >= 0.4; });
+    var pal = '<div class="grade-paletas versoes">' +
+      '<button type="button" class="paleta' + (!v.paleta && !v.escuro ? ' on' : '') + '" aria-pressed="' + (!v.paleta && !v.escuro) + '" data-versao="claro">' + bola(claro) + 'Cores do modelo</button>' +
+      '<button type="button" class="paleta' + (!v.paleta && v.escuro ? ' on' : '') + '" aria-pressed="' + (!v.paleta && !!v.escuro) + '" data-versao="escuro">' + bola(esc) + 'Versão escura</button></div>' +
+      '<p class="campo-rot">Claras</p><div class="grade-paletas">' + claras.map(botaoPaleta).join('') + '</div>' +
+      '<p class="campo-rot">Escuras</p><div class="grade-paletas">' + escuras.map(botaoPaleta).join('') + '</div>';
     var dests = '<div class="bolinhas"><button type="button" class="bolinha auto' + (!v.destaque ? ' on' : '') + '" data-destaque="" aria-label="Cor de destaque da paleta">A</button>' +
       M.destaques.map(function (c) { return '<button type="button" class="bolinha' + (v.destaque === c ? ' on' : '') + '" style="background:' + c + '" data-destaque="' + c + '" aria-label="Destaque ' + c + '"></button>'; }).join('') +
       '<label class="bolinha livre"><span class="sr">Escolher outra cor de destaque</span><input type="color" id="cor-livre" value="' + (v.destaque || '#0082a0') + '"></label></div>';
@@ -614,9 +616,10 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var a;
-    if ((a = b.getAttribute('data-modelo')) !== null) { var m = a.split('|'); S.visual.layout = m[0]; S.visual.fonte = m[1]; S.visual.paleta = m[2] || paletaClara(); return mudou(true); }
+    if ((a = b.getAttribute('data-modelo')) !== null) { var m = a.split('|'); S.visual.layout = m[0]; S.visual.fonte = m[1]; return mudou(true); }
     if ((a = b.getAttribute('data-filtro')) !== null) { filtroTipo = a; return mudou(true); }
-    if ((a = b.getAttribute('data-paleta')) !== null) { S.visual.paleta = a; S.visual.destaque = ''; return mudou(true); }
+    if ((a = b.getAttribute('data-paleta')) !== null) { S.visual.paleta = a; S.visual.escuro = false; S.visual.destaque = ''; return mudou(true); }
+    if ((a = b.getAttribute('data-versao')) !== null) { S.visual.paleta = ''; S.visual.escuro = a === 'escuro'; S.visual.destaque = ''; return mudou(true); }
     if ((a = b.getAttribute('data-destaque')) !== null) { S.visual.destaque = a; return mudou(true); }
     if ((a = b.getAttribute('data-ajuste')) !== null) { var p = a.split(':'); S.visual[p[0]] = isNaN(+p[1]) ? p[1] : +p[1]; return mudou(true); }
     if ((a = b.getAttribute('data-dep')) !== null) { S.pessoal.departamento = a; return mudou(true); }

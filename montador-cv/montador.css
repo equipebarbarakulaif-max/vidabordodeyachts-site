@@ -252,3 +252,4 @@ p.dica::before { content: "⚓"; position: absolute; left: 13px; top: 8px; color
 .moldura.em-imagem .previa-img { display: block; }
 .moldura.em-imagem .escala { visibility: hidden; }
 .proximo { margin-top: 16px; background: #fff; border: 1.5px solid var(--areia, #BAA28C); border-radius: 14px; padding: 16px; } .proximo p { margin: 6px 0 12px; }
+.grade-paletas.versoes { margin-bottom: 6px; } .dica-escuro { margin: 10px 2px 0; font-size: 13px; }
