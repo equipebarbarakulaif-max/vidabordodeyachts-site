@@ -21,26 +21,22 @@
   <div class="topo-texto">
     <span class="sobrelinha">Monte você mesmo · R$ 67</span>
     <h1>Monte o seu CV de Yacht</h1>
-    <p>Escolha o modelo, as cores e a letra, preencha em português com as nossas dicas e veja o CV se montando ao lado. Quando estiver do seu jeito, é só baixar o PDF.</p>
+    <p>Escolha um modelo, preencha com as nossas dicas (ou mande o CV que você já tem) e veja o seu CV de Yacht se montando ao lado. O que você preenche fica salvo neste navegador.</p>
   </div>
 </header>
 
+<div class="vistas" id="vistas" role="group" aria-label="Alternar entre preencher e ver a prévia">
+  <button type="button" data-vista="editar" aria-pressed="true">Preencher</button>
+  <button type="button" data-vista="previa" aria-pressed="false">Ver prévia</button>
+</div>
+
 <main class="montador">
-  <section class="editor" aria-label="Preencher o currículo">
-    <nav class="passos" aria-label="Etapas">
-      <ol id="passos"></ol>
-    </nav>
-    <div id="etapa" class="etapa"></div>
-    <div class="navegar">
-      <button type="button" id="voltar" class="btn sec">Voltar</button>
-      <button type="button" id="avancar" class="btn">Próximo</button>
-    </div>
-  </section>
+  <div class="editor" id="form" aria-label="Preencher o currículo"></div>
 
   <section class="previa" aria-label="Prévia do currículo">
     <div class="previa-topo">
       <b>Prévia</b> <span id="paginas"></span>
-      <button type="button" class="btn btn-baixar" data-ir="baixar">Baixar PDF · R$ 67</button>
+      <button type="button" class="btn btn-baixar" id="baixar-topo">Baixar PDF · R$ 67</button>
     </div>
     <div id="moldura" class="moldura" aria-hidden="true">
       <div id="escala" class="escala"><div id="cv"></div><div id="quebras"></div><div class="marca-dagua"></div></div>
@@ -49,7 +45,6 @@
   </section>
 </main>
 
-<button type="button" id="ver-previa" class="ver-previa">Ver prévia</button>
 
 <div class="aviso-impressao">A prévia não pode ser impressa. O seu PDF completo é liberado depois do pagamento.</div>
 

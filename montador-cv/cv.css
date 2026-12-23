@@ -121,3 +121,4 @@
 .L-centro .sec h2::after { width: 100%; height: 1px; opacity: .6; }
 
 .cv-foto { grid-area: foto; } .cv-nome { grid-area: nome; } .cv-lado { grid-area: lado; } .cv-principal { grid-area: principal; }
+.cv .exp-meta { color: var(--suave); font-size: calc(9.5px * var(--esc)); margin-top: 1px; font-style: italic; }

@@ -1,40 +1,53 @@
-/* Montador de CV de Yacht: formulário em etapas + prévia ao vivo com marca d'água. Tudo fica salvo só neste navegador. */
+/* Montador de CV de Yacht: uma página com as partes numeradas + prévia ao vivo com marca d'água.
+   O que a pessoa preenche fica salvo só neste navegador. O CV antigo é lido pela IA no CRM e não é guardado. */
 (function () {
   'use strict';
   var M = window.MONTADOR;
-  var CHAVE = 'vab-montador-cv-v2';
+  var CHAVE = 'vab-montador-cv-v3';
   var A4 = 1123;
+  var params = new URLSearchParams(location.search);
+  var CRM = params.get('crm') || 'https://crm-vida-a-bordo.vercel.app';
 
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
-  function novoEstado() {
-    var s = clonar(M.exemplo);
-    s.exemplo = true;
-    s.visual = { layout: 'assinatura', fonte: 'classica', paleta: 'vab', destaque: '', foto: 'circulo', fotoTam: 140, tamanho: 1, espaco: 1, titMaiusc: true, nomeMaiusc: true };
-    s.ordem = M.ordem.slice();
-    s.ocultas = [];
-    s.titulos = {};
-    s.areas = {};
+  function visualPadrao() { return { layout: 'assinatura', fonte: 'classica', paleta: '', destaque: '', foto: 'circulo', fotoTam: 140, tamanho: 1, espaco: 1, titMaiusc: true, nomeMaiusc: true }; }
+  function vazio() {
+    return {
+      pessoal: { nome: '', cargo: '', cargo2: '', local: '', disp: 'Immediately', dispData: '', departamento: 'interior', resumo: '', foto: '' },
+      procura: { cargo: '', tamanho: 'Any size', uso: '', contratos: [], salario: '' },
+      contato: { telefone: '', email: '', social: '' },
+      dados: { nascimento: '', nacionalidade: '', passaporte2: '', fumante: '', tatuagens: '', seaman: '', cnh: '' },
+      vistos: [], idiomas: [{ idioma: 'Portuguese', nivel: 'Native' }, { idioma: 'English', nivel: 'Good' }], certificados: [],
+      iates: [], trabalhos: [], habilidades: [], outrasHab: '', formacao: [], referencias: [], referenciasPedido: true, hobbies: ''
+    };
+  }
+  function novoEstado(comExemplo) {
+    var s = comExemplo ? clonar(M.exemplo) : vazio();
+    s.exemplo = !!comExemplo;
+    s.visual = visualPadrao();
+    s.ordem = M.ordem.slice(); s.ocultas = []; s.titulos = {}; s.areas = {};
+    s.juntar = true;
     return s;
   }
   var S;
-  try { S = JSON.parse(localStorage.getItem(CHAVE)) || novoEstado(); } catch (e) { S = novoEstado(); }
-  var etapaAtual = 0;
-  function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* foto grande demais: segue sem salvar */ } }
+  try { S = JSON.parse(localStorage.getItem(CHAVE)) || novoEstado(true); } catch (e) { S = novoEstado(true); }
+  var verTodos = false, filtroTipo = '', filtroLayout = '';
+  function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* espaço cheio: segue sem salvar */ } }
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function achar(lista, id) { for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i]; return lista[0]; }
   function dep() { return M.departamentos[S.pessoal.departamento] || M.departamentos.interior; }
+  function linhas(t) { return String(t || '').split('\n').map(function (x) { return x.trim().replace(/^[-•·*]\s*/, ''); }).filter(Boolean); }
 
-  /* ---------- Prévia do CV ---------- */
-  var ICONES = {
-    email: '<svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM4 7v.5l8 5.5 8-5.5V7zm0 2.9V17h16V9.9l-8 5.5z"/></svg>',
-    tel: '<svg viewBox="0 0 24 24"><path d="M6.6 2.5 9.8 6 8 8.7c1.2 2.7 3.6 5.1 6.3 6.3l2.7-1.8 3.5 3.2-2 3.6C11 19.8 4.2 13 3 4.5z"/></svg>',
-    local: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
-    disp: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 5v6l5 3 1-1.7-4-2.3V7z"/></svg>',
-    nasc: '<svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zm2 6v8h14v-8zM7 2h2v4H7zm8 0h2v4h-2z"/></svg>',
-    nac: '<svg viewBox="0 0 24 24"><path d="M5 2h2v20H5zm3 1h12l-2.5 4.5L20 12H8z"/></svg>'
+  /* ================= CV ================= */
+  var IC = {
+    tel: 'M6.6 2.5 9.8 6 8 8.7c1.2 2.7 3.6 5.1 6.3 6.3l2.7-1.8 3.5 3.2-2 3.6C11 19.8 4.2 13 3 4.5z',
+    email: 'M2 5h20v14H2zM4 7v.5l8 5.5 8-5.5V7zm0 2.9V17h16V9.9l-8 5.5z',
+    social: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 0 0-1 15.9V14H9v-3h2V9a3 3 0 0 1 3-3h2v3h-2v2h2l-.5 3H14v5.9A8 8 0 0 0 12 4z',
+    local: 'M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    disp: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 5v6l5 3 1-1.7-4-2.3V7z'
   };
+  function icone(n) { return '<svg viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>'; }
   function idade(iso) {
     var d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return '';
     var h = new Date(), a = h.getFullYear() - d.getFullYear();
@@ -42,54 +55,99 @@
     return a;
   }
   function dataBR(iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
-  function linhasContato() {
-    var p = S.pessoal, l = [];
-    if (p.email) l.push(['email', esc(p.email)]);
-    if (p.telefone) l.push(['tel', esc(p.telefone)]);
+  function mesAno(m, a) { return [m, a].filter(Boolean).join(' '); }
+  function periodo(x) {
+    var ini = mesAno(x.mesIni, x.anoIni), fim = x.atual ? 'Present' : mesAno(x.mesFim, x.anoFim);
+    return [ini, fim].filter(Boolean).join(' – ');
+  }
+  function chaveData(x) {
+    if (x.atual) return 1e6;
+    var a = +x.anoFim || +x.anoIni || 0, m = M.meses.indexOf(x.mesFim || x.mesIni);
+    return a * 12 + (m < 0 ? 0 : m);
+  }
+  function disponibilidade() { return S.pessoal.disp === 'date' ? (S.pessoal.dispData ? 'From ' + S.pessoal.dispData : '') : S.pessoal.disp; }
+  function itens(l) { return l.length ? '<ul class="itens">' + l.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : ''; }
+  function validade(x) { var v = mesAno(x.mes, x.ano); return v ? ' <small>(exp. ' + esc(v) + ')</small>' : ''; }
+  function contatoLinhas() {
+    var c = S.contato, p = S.pessoal, l = [];
+    if (c.telefone) l.push(['tel', esc(c.telefone)]);
+    if (c.email) l.push(['email', esc(c.email)]);
+    if (c.social) l.push(['social', esc(c.social)]);
     if (p.local) l.push(['local', esc(p.local)]);
-    if (p.disponibilidade) l.push(['disp', 'Availability: ' + esc(p.disponibilidade)]);
-    if (p.nascimento) l.push(['nasc', 'DOB: ' + dataBR(p.nascimento) + ' (' + idade(p.nascimento) + 'y)']);
-    if (p.nacionalidade) l.push(['nac', esc(p.nacionalidade)]);
-    return l.map(function (x) { return '<li>' + ICONES[x[0]] + '<span>' + x[1] + '</span></li>'; }).join('');
+    if (disponibilidade()) l.push(['disp', 'Available: ' + esc(disponibilidade())]);
+    return l.map(function (x) { return '<li>' + icone(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('');
   }
-  function titulo(id) { return esc(S.titulos[id] || M.secoes[id].titulo); }
-  function itensSimples(lista) {
-    var v = lista.filter(function (x) { return x.nome; });
-    if (!v.length) return '';
-    return '<ul class="itens">' + v.map(function (x) { return '<li>' + esc(x.nome) + (x.obs ? ' <small>(' + esc(x.obs) + ')</small>' : '') + '</li>'; }).join('') + '</ul>';
+  function expIate(x) {
+    var barco = (x.tipo || 'M/Y') + ' ' + (x.nda ? 'Confidential' : (x.nome || ''));
+    var tit = [x.cargo, barco.trim(), x.tamanho ? x.tamanho + (x.unidade || 'm') : '', x.contrato].filter(Boolean).map(esc).join(' | ');
+    var meta = [x.area, x.hospedes, x.motores].filter(Boolean).map(esc).join(' · ');
+    var tops = linhas(x.topicos);
+    return '<div class="exp"><div class="exp-tit">' + tit + (periodo(x) ? ' | <span class="data">' + esc(periodo(x)) + '</span>' : '') + '</div>' +
+      (meta ? '<div class="exp-meta">' + meta + '</div>' : '') +
+      (tops.length ? '<ul>' + tops.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      (x.saida ? '<div class="exp-meta">Reason for leaving: ' + esc(x.saida) + '</div>' : '') + '</div>';
   }
-  function corpoSecao(id) {
+  function expTrabalho(x) {
+    var tit = [x.cargo, x.empresa, x.local].filter(Boolean).map(esc).join(' | ');
+    var tops = linhas(x.topicos);
+    return '<div class="exp"><div class="exp-tit">' + tit + (periodo(x) ? ' | <span class="data">' + esc(periodo(x)) + '</span>' : '') + '</div>' +
+      (tops.length ? '<ul>' + tops.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+  }
+  function ordenadas(l) { return l.slice().sort(function (a, b) { return chaveData(b) - chaveData(a); }); }
+
+  function corpo(id) {
+    var p = S.pessoal, d = S.dados, pr = S.procura;
     switch (id) {
-      case 'resumo': return S.pessoal.resumo ? '<p class="resumo">' + esc(S.pessoal.resumo) + '</p>' : '';
-      case 'contato': var c = linhasContato(); return c ? '<ul class="contato">' + c + '</ul>' : '';
-      case 'vistos': return itensSimples(S.vistos);
-      case 'certificados': return itensSimples(S.certificados);
-      case 'idiomas':
-        var i = S.idiomas.filter(function (x) { return x.idioma; });
-        return i.length ? '<ul class="itens">' + i.map(function (x) { return '<li>' + esc(x.idioma) + (x.nivel ? ' <small>(' + esc(x.nivel) + ')</small>' : '') + '</li>'; }).join('') + '</ul>' : '';
+      case 'resumo': return p.resumo ? '<p class="resumo">' + esc(p.resumo) + '</p>' : '';
+      case 'contato': var c = contatoLinhas(); return c ? '<ul class="contato">' + c + '</ul>' : '';
+      case 'procura':
+        var l = [];
+        if (pr.cargo) l.push('<b>' + esc(pr.cargo) + '</b>');
+        if (pr.tamanho && pr.tamanho !== 'Any size') l.push(esc(pr.tamanho) + ' yachts');
+        if (pr.uso) l.push(esc(pr.uso));
+        if (pr.contratos.length) l.push(esc(pr.contratos.join(', ')));
+        if (pr.salario) l.push('Salary: ' + esc(pr.salario));
+        return itens(l);
+      case 'dados':
+        var dl = [];
+        if (d.nascimento) dl.push('DOB: ' + dataBR(d.nascimento) + ' (' + idade(d.nascimento) + 'y)');
+        if (d.nacionalidade) dl.push('Nationality: ' + esc(d.nacionalidade));
+        if (d.passaporte2) dl.push('Second passport: ' + esc(d.passaporte2));
+        if (d.seaman) dl.push("Seaman's book: " + esc(d.seaman));
+        if (d.cnh) dl.push('Driving licence: ' + esc(d.cnh));
+        if (d.fumante) dl.push(esc(d.fumante));
+        if (d.tatuagens) dl.push(esc(d.tatuagens));
+        return itens(dl);
+      case 'vistos': return itens(S.vistos.filter(function (x) { return x.tipo; }).map(function (x) { return esc(x.tipo === 'Other' ? (x.outro || 'Other') : x.tipo) + validade(x); }));
+      case 'idiomas': return itens(S.idiomas.filter(function (x) { return x.idioma; }).map(function (x) { return esc(x.idioma) + (x.nivel ? ' <small>(' + esc(x.nivel) + ')</small>' : ''); }));
+      case 'certificados': return itens(S.certificados.filter(function (x) { return x.nome; }).map(function (x) { return esc(x.nome) + validade(x); }));
       case 'habilidades':
-        return S.habilidades.length ? '<ul class="itens">' + S.habilidades.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '';
-      case 'hobbies': return S.hobbies ? '<p class="resumo">' + esc(S.hobbies) + '</p>' : '';
-      case 'experiencia':
-        return S.experiencias.filter(function (e) { return e.cargo || e.empresa; }).map(function (e) {
-          var partes = [e.cargo, e.empresa, e.detalhe, e.local].filter(Boolean).map(esc).join(' | ');
-          var datas = [e.inicio, e.fim].filter(Boolean).join(' – ');
-          var tops = String(e.topicos || '').split('\n').map(function (t) { return t.trim(); }).filter(Boolean);
-          return '<div class="exp"><div class="exp-tit">' + partes + (datas ? ' | <span class="data">' + esc(datas) + '</span>' : '') + '</div>' +
-            (tops.length ? '<ul>' + tops.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
-        }).join('');
-      case 'formacao':
-        var f = S.formacao.filter(function (x) { return x.curso; });
-        return f.length ? '<ul class="itens">' + f.map(function (x) { return '<li><b>' + esc(x.curso) + '</b>' + (x.escola ? ' · ' + esc(x.escola) : '') + (x.ano ? ' <small>(' + esc(x.ano) + ')</small>' : '') + '</li>'; }).join('') + '</ul>' : '';
+        var h = S.habilidades.concat(String(S.outrasHab || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean));
+        return itens(h.map(esc));
+      case 'hobbies': return itens(linhas(S.hobbies).map(esc));
+      case 'iates':
+        if (S.juntar) {
+          var todas = S.iates.filter(function (x) { return x.cargo || x.nome; }).map(function (x) { return { k: chaveData(x), h: expIate(x) }; })
+            .concat(S.trabalhos.filter(function (x) { return x.cargo || x.empresa; }).map(function (x) { return { k: chaveData(x), h: expTrabalho(x) }; }));
+          return todas.sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.h; }).join('');
+        }
+        return ordenadas(S.iates.filter(function (x) { return x.cargo || x.nome; })).map(expIate).join('');
+      case 'outras': return S.juntar ? '' : ordenadas(S.trabalhos.filter(function (x) { return x.cargo || x.empresa; })).map(expTrabalho).join('');
+      case 'formacao': return itens(S.formacao.filter(function (x) { return x.curso || x.escola; }).map(function (x) { return '<b>' + esc(x.curso) + '</b>' + (x.escola ? ' · ' + esc(x.escola) : '') + (x.anos ? ' <small>(' + esc(x.anos) + ')</small>' : ''); }));
       case 'referencias':
         if (S.referenciasPedido) return '<p class="resumo">Available on request.</p>';
-        var r = S.referencias.filter(function (x) { return x.nome; });
-        return r.length ? '<ul class="itens">' + r.map(function (x) { return '<li><b>' + esc(x.nome) + '</b>' + (x.cargo ? ' · ' + esc(x.cargo) : '') + (x.contato ? '<br><small>' + esc(x.contato) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '';
+        return itens(S.referencias.filter(function (x) { return x.nome; }).map(function (x) { return '<b>' + esc(x.nome) + '</b>' + (x.cargo ? ' · ' + esc(x.cargo) : '') + (x.barco ? ', ' + esc(x.barco) : '') + (x.contato ? '<br><small>' + esc(x.contato) + '</small>' : ''); }));
     }
     return '';
   }
+  function tituloSecao(id) {
+    if (S.titulos[id]) return esc(S.titulos[id]);
+    if (id === 'iates' && S.juntar) return 'Experience';
+    return esc(M.secoes[id].titulo);
+  }
+  function paletaDe(v) { return achar(M.paletas, v.paleta || achar(M.layouts, v.layout).paleta); }
   function variaveis(v) {
-    var pal = achar(M.paletas, v.paleta), fon = achar(M.fontes, v.fonte);
+    var pal = paletaDe(v), fon = achar(M.fontes, v.fonte);
     return '--papel:' + pal.papel + ';--tinta:' + pal.tinta + ';--suave:' + pal.suave + ';--painel:' + pal.painel + ';--painel-tinta:' + pal.painelTinta +
       ';--dest:' + (v.destaque || pal.dest) + ';--ft:' + fon.ft + ';--fx:' + fon.fx + ';--esc:' + v.tamanho + ';--esp:' + v.espaco + ';--foto:' + v.fotoTam + 'px';
   }
@@ -100,18 +158,18 @@
     S.ordem.forEach(function (id) {
       if (S.ocultas.indexOf(id) >= 0) return;
       if (id === 'contato' && contatoTopo) return;
-      var corpo = corpoSecao(id); if (!corpo) return;
-      var bloco = '<div class="sec sec-' + id + '"><h2>' + titulo(id) + '</h2>' + corpo + '</div>';
-      var area = S.areas[id] || M.secoes[id].area;
-      if (lay.lado && area === 'lado') lado += bloco; else principal += bloco;
+      var c = corpo(id); if (!c) return;
+      var bloco = '<div class="sec sec-' + id + '"><h2>' + tituloSecao(id) + '</h2>' + c + '</div>';
+      if (lay.lado && (S.areas[id] || M.secoes[id].area) === 'lado') lado += bloco; else principal += bloco;
     });
     var p = S.pessoal;
     var foto = p.foto ? '<img src="' + p.foto + '" alt="">' : '<span class="sem"></span>';
-    var topoContato = (contatoTopo && S.ocultas.indexOf('contato') < 0) ? '<ul class="contato-topo">' + linhasContato() + '</ul>' : '';
+    var cargo = [p.cargo, p.cargo2].filter(Boolean).map(esc).join(' / ');
+    var topo = (contatoTopo && S.ocultas.indexOf('contato') < 0) ? '<ul class="contato-topo">' + contatoLinhas() + '</ul>' : '';
     var cls = 'cv L-' + lay.id + ' foto-' + v.foto + (v.titMaiusc ? ' tit-maiusc' : '') + (v.nomeMaiusc ? ' nome-maiusc' : '');
     return '<div class="' + cls + '" style="' + esc(variaveis(v)) + '">' +
       '<div class="cv-foto">' + foto + '</div>' +
-      '<div class="cv-nome"><h1 class="nome">' + esc(p.nome || 'Your Name') + '</h1>' + (p.cargo ? '<div class="cargo">' + esc(p.cargo) + '</div>' : '') + topoContato + '</div>' +
+      '<div class="cv-nome"><h1 class="nome">' + esc(p.nome || 'Your Name') + '</h1>' + (cargo ? '<div class="cargo">' + cargo + '</div>' : '') + topo + '</div>' +
       (lay.lado ? '<div class="cv-lado">' + lado + '</div>' : '') +
       '<div class="cv-principal">' + principal + '</div></div>';
   }
@@ -128,309 +186,326 @@
     $('quebras').innerHTML = q;
     $('paginas').textContent = paginas + (paginas > 1 ? ' páginas' : ' página');
     ajustarEscala();
-    if (etapas[etapaAtual].id === 'visual') miniaturas();
+    miniaturas();
   }
   function ajustarEscala() {
-    var cv = cvBox.firstChild; if (!cv) return;
+    var cv = cvBox.firstChild; if (!cv || !moldura.clientWidth) return;
     var k = moldura.clientWidth / 794;
     escala.style.transform = 'scale(' + k + ')';
     moldura.style.height = (cv.offsetHeight * k) + 'px';
   }
   window.addEventListener('resize', ajustarEscala);
-
   var tMini;
   function miniaturas() {
     clearTimeout(tMini);
     tMini = setTimeout(function () {
       document.querySelectorAll('[data-mini]').forEach(function (el) {
-        var v = clonar(S.visual); v.layout = el.getAttribute('data-mini');
+        var v = clonar(S.visual), m = el.getAttribute('data-mini').split('|');
+        v.layout = m[0]; v.fonte = m[1];
         el.innerHTML = htmlCV(v);
       });
-    }, 60);
+    }, 80);
   }
 
-  /* ---------- Campos do formulário ---------- */
-  function campo(rotulo, caminho, opc) {
-    opc = opc || {};
-    var id = 'f-' + caminho.replace(/\W/g, '-');
-    var valor = ler(caminho);
-    var lista = opc.lista ? ' list="' + id + '-l"><datalist id="' + id + '-l">' + opc.lista.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist' : '';
-    var entrada = opc.area
-      ? '<textarea id="' + id + '" data-c="' + caminho + '" rows="' + (opc.linhas || 4) + '"' + (opc.max ? ' maxlength="' + opc.max + '"' : '') + ' placeholder="' + esc(opc.ph || '') + '">' + esc(valor) + '</textarea>'
-      : '<input id="' + id + '" type="' + (opc.tipo || 'text') + '" data-c="' + caminho + '" value="' + esc(valor) + '" placeholder="' + esc(opc.ph || '') + '"' + (opc.auto ? ' autocomplete="' + opc.auto + '"' : '') + lista + '>';
-    return '<div class="campo"><label for="' + id + '">' + rotulo + (opc.opcional ? ' <i>(opcional)</i>' : '') + '</label>' + entrada + (opc.ajuda ? '<small>' + opc.ajuda + '</small>' : '') + '</div>';
-  }
+  /* ================= Formulário ================= */
   function ler(c) { return c.split('.').reduce(function (o, k) { return o == null ? '' : o[k]; }, S); }
-  function gravar(c, v) {
-    var k = c.split('.'), o = S;
-    for (var i = 0; i < k.length - 1; i++) o = o[k[i]];
-    o[k[k.length - 1]] = v;
+  function gravar(c, v) { var k = c.split('.'), o = S; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
+  var nId = 0;
+  function campo(rotulo, caminho, o) {
+    o = o || {};
+    var id = 'c' + (nId++), v = ler(caminho), extra = '';
+    if (o.lista) extra = ' list="' + id + 'l"';
+    var entrada = o.area
+      ? '<textarea id="' + id + '" data-c="' + caminho + '" rows="' + (o.linhas || 3) + '"' + (o.max ? ' maxlength="' + o.max + '"' : '') + ' placeholder="' + esc(o.ph || '') + '">' + esc(v) + '</textarea>'
+      : '<input id="' + id + '" type="' + (o.tipo || 'text') + '" data-c="' + caminho + '" value="' + esc(v) + '" placeholder="' + esc(o.ph || '') + '"' + (o.auto ? ' autocomplete="' + o.auto + '"' : '') + extra + '>';
+    if (o.lista) entrada += '<datalist id="' + id + 'l">' + o.lista.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+    var cont = o.max ? '<small class="contador" data-cont="' + caminho + '">' + String(v || '').length + ' / ' + o.max + '</small>' : '';
+    return '<div class="campo' + (o.cls ? ' ' + o.cls : '') + '"><label for="' + id + '">' + rotulo + (o.opcional ? ' <i>(opcional)</i>' : '') + '</label>' + entrada + (o.ajuda ? '<small>' + o.ajuda + '</small>' : '') + cont + '</div>';
   }
-  function dica(id) { return M.dicas[id] ? '<div class="dica"><b>Dica da equipe</b><p>' + M.dicas[id] + '</p></div>' : ''; }
+  function escolha(rotulo, caminho, opcoes, o) {
+    o = o || {};
+    var id = 'c' + (nId++), v = ler(caminho);
+    return '<div class="campo' + (o.cls ? ' ' + o.cls : '') + '"><label for="' + id + '">' + rotulo + (o.opcional ? ' <i>(opcional)</i>' : '') + '</label><select id="' + id + '" data-c="' + caminho + '">' +
+      (o.branco !== undefined ? '<option value="">' + o.branco + '</option>' : '') +
+      opcoes.map(function (x) { var val = Array.isArray(x) ? x[0] : x, txt = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(val) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(txt) + '</option>'; }).join('') + '</select></div>';
+  }
+  function marca(rotulo, caminho) {
+    return '<label class="marcar"><input type="checkbox" data-b="' + caminho + '"' + (ler(caminho) ? ' checked' : '') + '> ' + rotulo + '</label>';
+  }
+  function anos(de, ate) { var l = []; for (var a = de; a >= ate; a--) l.push(String(a)); return l; }
+  var ANO = new Date().getFullYear();
+  function mesAnoCampos(rot, base, caminhoMes, caminhoAno, futuro) {
+    return '<div class="dupla"><div class="campo-rot">' + rot + '</div>' +
+      escolha('Mês', base + caminhoMes, M.meses, { branco: 'Mês', cls: 'sem-rot' }) +
+      escolha('Ano', base + caminhoAno, futuro ? anos(ANO + 12, ANO - 2) : anos(ANO + 1, ANO - 45), { branco: 'Ano', cls: 'sem-rot' }) + '</div>';
+  }
   function chips(lista, acao, marcados) {
     return '<div class="chips">' + lista.map(function (x) {
-      var on = marcados && marcados.indexOf(x) >= 0;
+      var on = marcados.indexOf(x) >= 0;
       return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-' + acao + '="' + esc(x) + '">' + (on ? '✓ ' : '+ ') + esc(x) + '</button>';
     }).join('') + '</div>';
   }
-
-  // Lista repetível (vistos, certificados, experiências...)
-  function repetidor(nome, campos, rotuloItem, vazio) {
-    var lista = S[nome];
-    var html = lista.map(function (item, i) {
-      return '<fieldset class="item"><legend>' + rotuloItem + ' ' + (i + 1) + '</legend>' +
-        campos.map(function (c) { return campo(c.r, nome + '.' + i + '.' + c.k, c); }).join('') +
-        '<div class="item-acoes">' +
-        '<button type="button" class="mini-btn" data-mover="' + nome + ':' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Subir ' + rotuloItem + ' ' + (i + 1) + '">↑ Subir</button>' +
-        '<button type="button" class="mini-btn" data-mover="' + nome + ':' + i + ':1"' + (i === lista.length - 1 ? ' disabled' : '') + ' aria-label="Descer ' + rotuloItem + ' ' + (i + 1) + '">↓ Descer</button>' +
-        '<button type="button" class="mini-btn perigo" data-remover="' + nome + ':' + i + '">Remover</button></div></fieldset>';
-    }).join('');
-    return html + '<button type="button" class="btn sec add" data-adicionar="' + nome + '">+ Adicionar ' + vazio + '</button>';
+  function dica(id) { return M.dicas[id] ? '<p class="dica">' + M.dicas[id] + '</p>' : ''; }
+  function acoesItem(lista, i, total) {
+    return '<div class="item-acoes">' +
+      '<button type="button" class="mini-btn" data-mover="' + lista + ':' + i + ':-1"' + (i === 0 ? ' disabled' : '') + '>↑ Subir</button>' +
+      '<button type="button" class="mini-btn" data-mover="' + lista + ':' + i + ':1"' + (i === total - 1 ? ' disabled' : '') + '>↓ Descer</button>' +
+      '<button type="button" class="mini-btn perigo" data-remover="' + lista + ':' + i + '">Remover</button></div>';
   }
-  var MODELOS_ITEM = {
-    vistos: { nome: '', obs: '' }, certificados: { nome: '', obs: '' },
-    experiencias: { cargo: '', empresa: '', detalhe: '', local: '', inicio: '', fim: '', topicos: '' },
-    formacao: { curso: '', escola: '', ano: '' }, idiomas: { idioma: '', nivel: 'Intermediate' },
-    referencias: { nome: '', cargo: '', contato: '' }
+  var NOVO = {
+    vistos: { tipo: 'US B1/B2', outro: '', mes: '', ano: '' }, idiomas: { idioma: '', nivel: 'Good' }, certificados: { nome: '', mes: '', ano: '' },
+    iates: { tipo: 'M/Y', nome: '', nda: false, tamanho: '', unidade: 'm', cargo: '', contrato: 'Permanent', mesIni: '', anoIni: '', mesFim: '', anoFim: '', atual: false, area: '', hospedes: '', motores: '', topicos: '', saida: '' },
+    trabalhos: { cargo: '', empresa: '', local: '', mesIni: '', anoIni: '', mesFim: '', anoFim: '', atual: false, topicos: '' },
+    formacao: { anos: '', escola: '', curso: '' }, referencias: { nome: '', cargo: '', barco: '', contato: '' }
   };
 
-  /* ---------- Etapas ---------- */
-  var etapas = [
-    { id: 'visual', nome: 'Visual', html: function () {
-      var v = S.visual;
-      var lay = '<div class="grade-modelos">' + M.layouts.map(function (l) {
-        var on = v.layout === l.id;
-        return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-layout="' + l.id + '"><span class="mini-moldura"><span class="mini" data-mini="' + l.id + '"></span></span><b>' + l.nome + '</b><small>' + l.desc + '</small></button>';
-      }).join('') + '</div>';
-      var fon = '<div class="grade-fontes">' + M.fontes.map(function (f) {
-        var on = v.fonte === f.id;
-        return '<button type="button" class="fonte' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-fonte="' + f.id + '"><span style="font-family:' + esc(f.ft) + '">Aa</span>' + f.nome + '</button>';
-      }).join('') + '</div>';
-      var pal = '<div class="grade-paletas">' + M.paletas.map(function (p) {
+  function secao(n, titulo, html, extraTitulo) {
+    return '<section class="parte" id="parte-' + n + '"><h2><span>' + n + '.</span> ' + titulo + (extraTitulo || '') + '</h2>' + html + '</section>';
+  }
+
+  function parteModelo() {
+    var combos = [];
+    M.layouts.forEach(function (l) { M.fontes.forEach(function (f) { combos.push({ l: l, f: f }); }); });
+    var total = combos.length;
+    var filtrados = combos.filter(function (c) { return (!filtroTipo || c.l.tipo === filtroTipo) && (!filtroLayout || c.l.id === filtroLayout); });
+    var mostrar = verTodos ? filtrados : filtrados.slice(0, 12);
+    var v = S.visual;
+    var filtros = '<div class="chips filtros"><button type="button" class="chip' + (!filtroTipo ? ' on' : '') + '" data-filtro="">Todos</button>' +
+      M.tipos.map(function (t) { return '<button type="button" class="chip' + (filtroTipo === t[0] ? ' on' : '') + '" data-filtro="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="campo filtro-estrutura"><label for="filtro-layout" class="sr">Estrutura</label><select id="filtro-layout"><option value="">Todas as estruturas</option>' +
+      M.layouts.map(function (l) { return '<option value="' + l.id + '"' + (filtroLayout === l.id ? ' selected' : '') + '>' + l.nome + '</option>'; }).join('') + '</select></div>';
+    var grade = '<div class="grade-modelos">' + mostrar.map(function (c) {
+      var on = v.layout === c.l.id && v.fonte === c.f.id;
+      return '<button type="button" class="modelo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-modelo="' + c.l.id + '|' + c.f.id + '"><span class="mini-moldura"><span class="mini" data-mini="' + c.l.id + '|' + c.f.id + '"></span></span><b>' + c.l.nome + '</b><small>' + c.f.nome + '</small></button>';
+    }).join('') + '</div>' +
+      (filtrados.length > 12 ? '<button type="button" class="btn sec ver-todos" id="ver-todos">' + (verTodos ? 'Mostrar menos' : 'Mostrar todos os ' + filtrados.length) + '</button>' : '');
+    var pal = '<div class="grade-paletas"><button type="button" class="paleta' + (!v.paleta ? ' on' : '') + '" data-paleta=""><span class="bola" style="background:conic-gradient(#002445 0 25%,#BAA28C 0 50%,#ffffff 0 75%,#0082A0 0)"></span>Cores do modelo</button>' +
+      M.paletas.map(function (p) {
         var on = v.paleta === p.id;
         return '<button type="button" class="paleta' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-paleta="' + p.id + '"><span class="bola" style="background:linear-gradient(135deg,' + p.papel + ' 50%,' + p.painel + ' 50%);box-shadow:inset 0 0 0 4px ' + p.dest + '"></span>' + p.nome + '</button>';
       }).join('') + '</div>';
-      var dests = '<div class="bolinhas"><button type="button" class="bolinha auto' + (!v.destaque ? ' on' : '') + '" data-destaque="" aria-label="Cor de destaque da paleta">A</button>' +
-        M.destaques.map(function (c) { return '<button type="button" class="bolinha' + (v.destaque === c ? ' on' : '') + '" style="background:' + c + '" data-destaque="' + c + '" aria-label="Destaque ' + c + '"></button>'; }).join('') +
-        '<label class="bolinha livre" title="Escolher outra cor"><span class="sr">Escolher outra cor de destaque</span><input type="color" id="cor-livre" value="' + (v.destaque || '#0082a0') + '"></label></div>';
-      function opcoes(nome, chave, lista) {
-        return '<div class="segmento" role="group" aria-label="' + nome + '">' + lista.map(function (o) {
-          var on = String(v[chave]) === String(o[0]);
-          return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-ajuste="' + chave + ':' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div>';
-      }
-      return '<h2>Escolha o visual</h2>' + dica('visual') +
-        '<h3>Modelo</h3>' + lay +
-        '<h3>Letra</h3>' + fon +
-        '<h3>Cores</h3><p class="leve">Escolha a paleta e, se quiser, troque a cor de destaque.</p>' + pal + dests +
-        '<h3>Foto</h3>' + opcoes('Formato da foto', 'foto', [['circulo', 'Redonda'], ['arredondada', 'Cantos suaves'], ['quadrada', 'Quadrada'], ['nenhuma', 'Sem foto']]) +
-        opcoes('Tamanho da foto', 'fotoTam', [[110, 'Pequena'], [140, 'Média'], [170, 'Grande']]) +
-        '<h3>Texto</h3>' + opcoes('Tamanho do texto', 'tamanho', [[0.92, 'Menor'], [1, 'Normal'], [1.08, 'Maior']]) +
-        opcoes('Espaçamento', 'espaco', [[0.75, 'Compacto'], [1, 'Normal'], [1.3, 'Arejado']]) +
-        '<label class="marcar"><input type="checkbox" data-check="titMaiusc"' + (v.titMaiusc ? ' checked' : '') + '> Títulos das seções em MAIÚSCULAS</label>' +
-        '<label class="marcar"><input type="checkbox" data-check="nomeMaiusc"' + (v.nomeMaiusc ? ' checked' : '') + '> Nome em MAIÚSCULAS</label>';
-    } },
-    { id: 'area', nome: 'Área', html: function () {
-      return '<h2>Em qual área você quer trabalhar?</h2>' + dica('area') + '<div class="grade-area">' +
-        Object.keys(M.departamentos).map(function (k) {
-          var on = S.pessoal.departamento === k;
-          return '<button type="button" class="area' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-dep="' + k + '">' + M.departamentos[k].nome + '</button>';
-        }).join('') + '</div>';
-    } },
-    { id: 'sobre', nome: 'Sobre você', html: function () {
-      var p = S.pessoal;
-      return '<h2>Sobre você</h2>' + dica('sobre') +
-        campo('Nome completo', 'pessoal.nome', { auto: 'name' }) +
-        campo('Cargo que você quer', 'pessoal.cargo', { lista: dep().cargos, ajuda: 'Comece a digitar ou escolha uma sugestão da sua área.' }) +
-        campo('Resumo (em inglês, se conseguir)', 'pessoal.resumo', { area: true, max: 500, ph: 'Quem você é e o que oferece a bordo, em 3 ou 4 linhas.' }) +
-        '<div class="campo"><label for="foto">Foto <i>(opcional)</i></label><input type="file" id="foto" accept="image/*">' +
-        (p.foto ? '<div class="foto-atual"><img src="' + p.foto + '" alt="Sua foto atual"><button type="button" class="mini-btn perigo" id="tirar-foto">Tirar a foto</button></div>' : '') +
-        '<small>A foto fica só no seu navegador até você baixar o CV.</small></div>';
-    } },
-    { id: 'contato', nome: 'Contato', html: function () {
-      return '<h2>Contato e dados pessoais</h2>' + dica('contato') +
-        campo('E-mail', 'pessoal.email', { tipo: 'email', auto: 'email' }) +
-        campo('WhatsApp / telefone', 'pessoal.telefone', { tipo: 'tel', auto: 'tel', ph: '+55 11 90000 0000' }) +
-        campo('Onde você está', 'pessoal.local', { ph: 'Ex.: Antibes, France', opcional: true }) +
-        campo('Disponibilidade', 'pessoal.disponibilidade', { ph: 'Ex.: Now, ou From 01/04/2027' }) +
-        campo('Data de nascimento', 'pessoal.nascimento', { tipo: 'date', opcional: true, ajuda: 'Os CVs de Yacht costumam mostrar a idade. Se preferir, deixe em branco.' }) +
-        campo('Nacionalidade', 'pessoal.nacionalidade', { ph: 'Ex.: Brazilian', opcional: true });
-    } },
-    { id: 'vistos', nome: 'Vistos', html: function () {
-      return '<h2>Vistos e passaportes</h2>' + dica('vistos') + '<p class="leve">Toque para adicionar:</p>' + chips(M.vistos, 'addvisto', S.vistos.map(function (x) { return x.nome; })) +
-        repetidor('vistos', [{ r: 'Visto ou passaporte', k: 'nome' }, { r: 'Validade ou observação', k: 'obs', ph: 'Ex.: expires 2034', opcional: true }], 'Item', 'visto ou passaporte');
-    } },
-    { id: 'certificados', nome: 'Certificados', html: function () {
-      return '<h2>Certificados e cursos</h2>' + dica('certificados') + '<p class="leve">Sugestões para a sua área:</p>' + chips(dep().certificados, 'addcert', S.certificados.map(function (x) { return x.nome; })) +
-        repetidor('certificados', [{ r: 'Certificado', k: 'nome' }, { r: 'Validade', k: 'obs', ph: 'Ex.: exp. 2030', opcional: true }], 'Certificado', 'certificado');
-    } },
-    { id: 'experiencia', nome: 'Experiências', html: function () {
-      return '<h2>Experiências</h2>' + dica('experiencia') +
-        repetidor('experiencias', [
-          { r: 'Cargo', k: 'cargo', lista: dep().cargos },
-          { r: 'Barco ou empresa', k: 'empresa', ph: 'Ex.: M/Y Example ou Luxury Hotel' },
-          { r: 'Detalhes do barco', k: 'detalhe', ph: 'Ex.: 45m | Private', opcional: true },
-          { r: 'Cidade, país', k: 'local', opcional: true },
-          { r: 'Início (mês/ano)', k: 'inicio', ph: '05/2025' },
-          { r: 'Fim (mês/ano)', k: 'fim', ph: '10/2025 ou Present' },
-          { r: 'O que você fazia (um tópico por linha)', k: 'topicos', area: true, linhas: 5 }
-        ], 'Experiência', 'experiência');
-    } },
-    { id: 'formacao', nome: 'Formação', html: function () {
-      return '<h2>Formação</h2>' + dica('formacao') +
-        repetidor('formacao', [{ r: 'Curso', k: 'curso' }, { r: 'Escola', k: 'escola', opcional: true }, { r: 'Ano', k: 'ano', opcional: true }], 'Formação', 'formação');
-    } },
-    { id: 'idiomas', nome: 'Idiomas', html: function () {
-      return '<h2>Idiomas</h2>' + dica('idiomas') + S.idiomas.map(function (x, i) {
-        return '<fieldset class="item linha"><legend>Idioma ' + (i + 1) + '</legend>' + campo('Idioma', 'idiomas.' + i + '.idioma', { ph: 'Ex.: English' }) +
-          '<div class="campo"><label for="nv' + i + '">Nível</label><select id="nv' + i + '" data-c="idiomas.' + i + '.nivel">' + M.niveis.map(function (n) { return '<option' + (x.nivel === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
-          '<div class="item-acoes"><button type="button" class="mini-btn perigo" data-remover="idiomas:' + i + '">Remover</button></div></fieldset>';
-      }).join('') + '<button type="button" class="btn sec add" data-adicionar="idiomas">+ Adicionar idioma</button>';
-    } },
-    { id: 'habilidades', nome: 'Habilidades', html: function () {
-      return '<h2>Habilidades</h2>' + dica('habilidades') + '<p class="leve">Toque para marcar ou desmarcar:</p>' + chips(dep().habilidades.concat(S.habilidades.filter(function (h) { return dep().habilidades.indexOf(h) < 0; })), 'hab', S.habilidades) +
-        '<div class="campo linha-add"><label for="nova-hab">Outra habilidade</label><input id="nova-hab" placeholder="Ex.: First aid"><button type="button" class="btn sec" id="add-hab">Adicionar</button></div>';
-    } },
-    { id: 'referencias', nome: 'Referências', html: function () {
-      return '<h2>Referências</h2>' + dica('referencias') +
-        '<label class="marcar"><input type="checkbox" data-checkraiz="referenciasPedido"' + (S.referenciasPedido ? ' checked' : '') + '> Escrever só "References available on request"</label>' +
-        (S.referenciasPedido ? '' : repetidor('referencias', [{ r: 'Nome', k: 'nome' }, { r: 'Cargo e barco/empresa', k: 'cargo', opcional: true }, { r: 'Contato', k: 'contato', ph: 'E-mail ou telefone (peça autorização antes)', opcional: true }], 'Referência', 'referência'));
-    } },
-    { id: 'hobbies', nome: 'Hobbies', html: function () {
-      return '<h2>Hobbies</h2>' + dica('hobbies') + campo('Hobbies e interesses', 'hobbies', { area: true, linhas: 2, ph: 'Ex.: Swimming, yoga and travelling' });
-    } },
-    { id: 'organizar', nome: 'Organizar', html: function () {
-      var lay = achar(M.layouts, S.visual.layout);
-      return '<h2>Organize as seções</h2>' + dica('organizar') + '<ol class="secoes">' + S.ordem.map(function (id, i) {
-        var oculta = S.ocultas.indexOf(id) >= 0, area = S.areas[id] || M.secoes[id].area;
-        return '<li class="' + (oculta ? 'oculta' : '') + '"><div class="sec-topo"><b>' + M.secoes[id].nome + '</b>' +
-          '<span class="sec-botoes"><button type="button" class="mini-btn" data-ordem="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Subir ' + M.secoes[id].nome + '">↑</button>' +
-          '<button type="button" class="mini-btn" data-ordem="' + i + ':1"' + (i === S.ordem.length - 1 ? ' disabled' : '') + ' aria-label="Descer ' + M.secoes[id].nome + '">↓</button></span></div>' +
-          '<div class="sec-ops"><label class="marcar"><input type="checkbox" data-mostrar="' + id + '"' + (oculta ? '' : ' checked') + '> Mostrar</label>' +
-          (lay.lado ? '<label class="marcar"><input type="checkbox" data-lado="' + id + '"' + (area === 'lado' ? ' checked' : '') + '> Na coluna lateral</label>' : '') +
-          '<label class="tit-sec"><span>Título no CV</span><input data-titulo="' + id + '" value="' + esc(S.titulos[id] || '') + '" placeholder="' + esc(M.secoes[id].titulo) + '"></label></div></li>';
-      }).join('') + '</ol>' + (lay.lado ? '' : '<p class="leve">Este modelo tem uma coluna só, então a opção "coluna lateral" não aparece.</p>');
-    } },
-    { id: 'baixar', nome: 'Baixar', html: function () {
-      var faltam = [];
-      if (S.exemplo) faltam.push('Ainda tem dados do exemplo (Sofia Almeida). Troque pelos seus.');
-      if (!S.pessoal.nome) faltam.push('Falta o seu nome.');
-      if (!S.pessoal.email && !S.pessoal.telefone) faltam.push('Falta um contato (e-mail ou WhatsApp).');
-      if (!S.pessoal.foto && S.visual.foto !== 'nenhuma') faltam.push('Falta a foto. CV de Yacht costuma ter foto.');
-      var certs = S.certificados.map(function (c) { return c.nome.toLowerCase(); }).join(' ');
-      if (certs.indexOf('stcw') < 0) faltam.push('Não vi o STCW Basic Safety nos certificados. Se você já tem, coloque.');
-      if (certs.indexOf('eng1') < 0 && certs.indexOf('eng 1') < 0) faltam.push('Não vi o ENG1 nos certificados. Se você já tem, coloque.');
-      if (!S.experiencias.some(function (e) { return e.cargo; })) faltam.push('Coloque pelo menos uma experiência.');
-      if (!S.pessoal.disponibilidade) faltam.push('Diga quando pode começar (disponibilidade).');
-      return '<h2>Conferir e baixar</h2>' +
-        (faltam.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + faltam.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães procuram primeiro.</div>') +
-        '<div class="pagar"><p class="preco">R$ 67</p><p>Você recebe o PDF limpo, sem a marca de prévia e em alta qualidade, pronto para mandar para as agências e capitães.</p>' +
-        '<button type="button" class="btn grande" id="pagar">Pagar e baixar o meu CV</button>' +
-        '<p class="leve">Quer que a gente monte por você, com diagnóstico do seu perfil? Conheça a <a href="../curriculo/">Criação de Currículo</a>.</p></div>';
-    } }
-  ];
-
-  /* ---------- Navegação ---------- */
-  function mostrarEtapa(n, focar) {
-    etapaAtual = Math.max(0, Math.min(etapas.length - 1, n));
-    $('passos').innerHTML = etapas.map(function (e, i) {
-      return '<li><button type="button" data-passo="' + i + '"' + (i === etapaAtual ? ' aria-current="step" class="on"' : '') + '>' + (i + 1) + '. ' + e.nome + '</button></li>';
-    }).join('');
-    $('etapa').innerHTML = etapas[etapaAtual].html();
-    $('voltar').disabled = etapaAtual === 0;
-    $('avancar').hidden = etapaAtual === etapas.length - 1;
-    if (S.exemplo && etapaAtual > 0 && etapaAtual < etapas.length - 1) {
-      $('etapa').insertAdjacentHTML('afterbegin', '<div class="aviso-exemplo">Estes são dados de exemplo. <button type="button" class="mini-btn" id="limpar-exemplo">Apagar o exemplo e começar o meu</button></div>');
+    var dests = '<div class="bolinhas"><button type="button" class="bolinha auto' + (!v.destaque ? ' on' : '') + '" data-destaque="" aria-label="Cor de destaque da paleta">A</button>' +
+      M.destaques.map(function (c) { return '<button type="button" class="bolinha' + (v.destaque === c ? ' on' : '') + '" style="background:' + c + '" data-destaque="' + c + '" aria-label="Destaque ' + c + '"></button>'; }).join('') +
+      '<label class="bolinha livre"><span class="sr">Escolher outra cor de destaque</span><input type="color" id="cor-livre" value="' + (v.destaque || '#0082a0') + '"></label></div>';
+    function seg(nome, chave, lista) {
+      return '<div class="ajuste"><span>' + nome + '</span><div class="segmento" role="group" aria-label="' + nome + '">' + lista.map(function (o) {
+        var on = String(v[chave]) === String(o[0]);
+        return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-ajuste="' + chave + ':' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div></div>';
     }
-    if (etapas[etapaAtual].id === 'visual') miniaturas();
-    var atual = document.querySelector('#passos .on');
-    if (atual) atual.scrollIntoView({ block: 'nearest', inline: 'center' });
-    if (focar) { var h = $('etapa').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
-  }
-  function mudou(redesenharEtapa) {
-    if (S.exemplo !== false) { /* mexeu: deixa de ser "só exemplo" só quando ele apaga */ }
-    salvar(); desenhar();
-    if (redesenharEtapa) {
-      var y = window.scrollY, foco = document.activeElement && document.activeElement.getAttribute('data-foco');
-      mostrarEtapa(etapaAtual);
-      window.scrollTo(0, y);
-      if (foco) { var el = document.querySelector('[data-foco="' + foco + '"]'); if (el) el.focus(); }
-    }
+    var ajustes = '<details class="ajustes"><summary>Mais ajustes: foto, tamanho do texto, espaçamento</summary>' +
+      seg('Foto', 'foto', [['circulo', 'Redonda'], ['arredondada', 'Cantos suaves'], ['quadrada', 'Quadrada'], ['nenhuma', 'Sem foto']]) +
+      seg('Tamanho da foto', 'fotoTam', [[110, 'Pequena'], [140, 'Média'], [170, 'Grande']]) +
+      seg('Texto', 'tamanho', [[0.92, 'Menor'], [1, 'Normal'], [1.08, 'Maior']]) +
+      seg('Espaçamento', 'espaco', [[0.75, 'Compacto'], [1, 'Normal'], [1.3, 'Arejado']]) +
+      '<label class="marcar"><input type="checkbox" data-v="titMaiusc"' + (v.titMaiusc ? ' checked' : '') + '> Títulos das seções em MAIÚSCULAS</label>' +
+      '<label class="marcar"><input type="checkbox" data-v="nomeMaiusc"' + (v.nomeMaiusc ? ' checked' : '') + '> Nome em MAIÚSCULAS</label></details>';
+    return secao(1, 'Modelo', dica('modelo') + filtros + grade, ' <em>' + filtrados.length + ' / ' + total + '</em>') +
+      '<section class="parte sub"><h3>Cores</h3><p class="leve">Escolha a cor da página e depois o destaque. A prévia muda na hora.</p>' + pal + dests + ajustes + '</section>';
   }
 
-  $('voltar').onclick = function () { mostrarEtapa(etapaAtual - 1, true); window.scrollTo({ top: $('etapa').offsetTop - 90, behavior: 'smooth' }); };
-  $('avancar').onclick = function () { mostrarEtapa(etapaAtual + 1, true); window.scrollTo({ top: $('etapa').offsetTop - 90, behavior: 'smooth' }); };
-  $('ver-previa').onclick = function () { document.querySelector('.previa').scrollIntoView({ behavior: 'smooth' }); };
+  function partes() {
+    nId = 0;
+    var p = 'pessoal.', h = '';
+    h += parteModelo();
+    h += secao(2, 'Área', dica('area') + '<div class="grade-area">' + Object.keys(M.departamentos).map(function (k) {
+      var on = S.pessoal.departamento === k;
+      return '<button type="button" class="area' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-dep="' + k + '">' + M.departamentos[k].nome + '</button>';
+    }).join('') + '</div><p class="leve">Os cargos, certificados e habilidades sugeridos abaixo seguem a sua área.</p>');
+    h += secao(3, 'Sobre você', dica('sobre') +
+      campo('Nome completo', p + 'nome', { auto: 'name', ph: 'Nome e sobrenome' }) +
+      '<div class="dupla">' + campo('Cargo', p + 'cargo', { lista: dep().cargos, ph: 'Ex.: ' + dep().cargos[1] }) + campo('Segundo cargo', p + 'cargo2', { lista: dep().cargos, opcional: true }) + '</div>' +
+      campo('Onde você está (cidade, país)', p + 'local', { ph: 'Ex.: Antibes, France' }) +
+      '<div class="dupla">' + escolha('Disponível', p + 'disp', M.disponibilidade.concat([['date', 'A partir de uma data']])) +
+      (S.pessoal.disp === 'date' ? campo('A partir de', p + 'dispData', { ph: 'Ex.: 1 March 2027' }) : '') + '</div>' +
+      campo('Resumo', p + 'resumo', { area: true, max: 500, ph: 'Duas ou três linhas: sua experiência, tamanho dos barcos e o que você oferece a bordo.' }) +
+      '<div class="campo"><label for="foto">Foto <i>(cabeça e ombros, bem arrumada ou de uniforme)</i></label><input type="file" id="foto" accept="image/*">' +
+      (S.pessoal.foto ? '<div class="foto-atual"><img src="' + S.pessoal.foto + '" alt="Sua foto atual"><button type="button" class="mini-btn perigo" id="tirar-foto">Tirar a foto</button></div>' : '') + '</div>');
+    h += secao(4, 'O que você procura', dica('procura') + campo('Cargo que você quer agora', 'procura.cargo', { lista: dep().cargos }) +
+      '<div class="dupla">' + escolha('Tamanho do Yacht', 'procura.tamanho', M.tamanhos) + escolha('Privado ou charter', 'procura.uso', M.usos, { branco: 'Não mostrar' }) + '</div>' +
+      '<div class="campo-rot">Tipo de contrato</div>' + chips(M.contratos, 'contrato', S.procura.contratos) +
+      campo('Salário pretendido', 'procura.salario', { opcional: true, ajuda: 'A maioria deixa em branco.' }));
+    h += secao(5, 'Contato', dica('contato') + '<div class="dupla">' + campo('WhatsApp / telefone', 'contato.telefone', { tipo: 'tel', auto: 'tel', ph: '+55 11 90000 0000' }) + campo('E-mail', 'contato.email', { tipo: 'email', auto: 'email' }) + '</div>' +
+      campo('Instagram ou LinkedIn', 'contato.social', { opcional: true }));
+    h += secao(6, 'Dados pessoais', dica('dados') +
+      '<div class="dupla">' + campo('Data de nascimento', 'dados.nascimento', { tipo: 'date' }) + campo('Nacionalidade', 'dados.nacionalidade', { ph: 'Ex.: Brazilian' }) + '</div>' +
+      campo('Segundo passaporte', 'dados.passaporte2', { opcional: true, ph: 'Ex.: Italian' }) +
+      '<div class="campo-rot">Vistos e documentos</div>' + S.vistos.map(function (x, i) {
+        return '<fieldset class="item"><legend>Visto ' + (i + 1) + '</legend>' + escolha('Visto ou documento', 'vistos.' + i + '.tipo', M.vistos) +
+          (x.tipo === 'Other' ? campo('Qual?', 'vistos.' + i + '.outro') : '') + mesAnoCampos('Validade', 'vistos.' + i + '.', 'mes', 'ano', true) +
+          '<div class="item-acoes"><button type="button" class="mini-btn perigo" data-remover="vistos:' + i + '">Remover</button></div></fieldset>';
+      }).join('') + '<button type="button" class="btn sec add" data-adicionar="vistos">+ Adicionar visto</button>' +
+      '<div class="campo-rot">Idiomas</div>' + S.idiomas.map(function (x, i) {
+        return '<div class="dupla linha-idioma">' + campo('Idioma', 'idiomas.' + i + '.idioma', { ph: 'Ex.: English', cls: 'sem-rot' }) + escolha('Nível', 'idiomas.' + i + '.nivel', M.niveis, { cls: 'sem-rot' }) +
+          '<button type="button" class="mini-btn perigo" data-remover="idiomas:' + i + '" aria-label="Remover idioma ' + (i + 1) + '">✕</button></div>';
+      }).join('') + '<button type="button" class="btn sec add" data-adicionar="idiomas">+ Adicionar idioma</button>' +
+      '<div class="dupla">' + escolha('Fumante', 'dados.fumante', M.fumante, { branco: 'Não mostrar' }) + escolha('Tatuagens', 'dados.tatuagens', M.tatuagens, { branco: 'Não mostrar' }) + '</div>' +
+      '<div class="dupla">' + campo("Seaman's book", 'dados.seaman', { opcional: true, ph: 'Ex.: Malta' }) + campo('Carteira de motorista', 'dados.cnh', { opcional: true, ph: 'Ex.: Brazilian (B)' }) + '</div>');
+    h += secao(7, 'Certificados', dica('certificados') + chips(dep().certificados, 'cert', S.certificados.map(function (x) { return x.nome; })) +
+      S.certificados.map(function (x, i) {
+        return '<fieldset class="item"><legend>Certificado ' + (i + 1) + '</legend>' + campo('Certificado', 'certificados.' + i + '.nome') + mesAnoCampos('Validade', 'certificados.' + i + '.', 'mes', 'ano', true) + acoesItem('certificados', i, S.certificados.length) + '</fieldset>';
+      }).join('') + '<button type="button" class="btn sec add" data-adicionar="certificados">+ Adicionar certificado</button>');
+    h += secao(8, 'Experiência em Yachts', dica('iates') + S.iates.map(function (x, i) {
+      var b = 'iates.' + i + '.';
+      return '<fieldset class="item"><legend>Yacht ' + (i + 1) + '</legend>' +
+        '<div class="dupla">' + escolha('Tipo', b + 'tipo', M.tiposBarco) + campo('Nome do Yacht', b + 'nome') + '</div>' +
+        marca('Confidencial (NDA): esconder o nome do Yacht', b + 'nda') +
+        '<div class="dupla">' + campo('Tamanho', b + 'tamanho', { tipo: 'number', ph: '45' }) + escolha('Unidade', b + 'unidade', ['m', 'ft']) + '</div>' +
+        '<div class="dupla">' + campo('Seu cargo', b + 'cargo', { lista: dep().cargos }) + escolha('Contrato', b + 'contrato', M.contratos, { branco: 'Não mostrar' }) + '</div>' +
+        mesAnoCampos('Início', b, 'mesIni', 'anoIni') + (x.atual ? '' : mesAnoCampos('Fim', b, 'mesFim', 'anoFim')) + marca('Trabalho aqui agora', b + 'atual') +
+        '<div class="dupla">' + campo('Área de navegação', b + 'area', { ph: 'Ex.: West Med, Caribbean', opcional: true }) + campo('Hóspedes / tripulação', b + 'hospedes', { ph: 'Ex.: 12 guests, 14 crew', opcional: true }) + '</div>' +
+        (S.pessoal.departamento === 'engenharia' ? campo('Motores / geradores', b + 'motores', { ph: 'Ex.: 2 × MTU 16V 2000', opcional: true }) : '') +
+        campo('O que você fazia (um por linha)', b + 'topicos', { area: true, linhas: 5, ph: 'Um tópico por linha, com números quando der.' }) +
+        escolha('Motivo da saída', b + 'saida', M.saidas, { branco: 'Não mostrar', opcional: true }) +
+        acoesItem('iates', i, S.iates.length) + '</fieldset>';
+    }).join('') + '<button type="button" class="btn sec add" data-adicionar="iates">+ Adicionar Yacht</button>');
+    h += secao(9, 'Outras experiências', dica('outras') + S.trabalhos.map(function (x, i) {
+      var b = 'trabalhos.' + i + '.';
+      return '<fieldset class="item"><legend>Trabalho ' + (i + 1) + '</legend>' +
+        '<div class="dupla">' + campo('Cargo', b + 'cargo', { ph: 'Ex.: Waitress' }) + campo('Empresa', b + 'empresa', { ph: 'Ex.: Luxury Hotel' }) + '</div>' +
+        campo('Cidade, país', b + 'local', { opcional: true }) +
+        mesAnoCampos('Início', b, 'mesIni', 'anoIni') + (x.atual ? '' : mesAnoCampos('Fim', b, 'mesFim', 'anoFim')) + marca('Trabalho aqui agora', b + 'atual') +
+        campo('O que você fazia (um por linha)', b + 'topicos', { area: true, linhas: 3 }) + acoesItem('trabalhos', i, S.trabalhos.length) + '</fieldset>';
+    }).join('') + '<button type="button" class="btn sec add" data-adicionar="trabalhos">+ Adicionar trabalho</button>' +
+      '<label class="marcar destaque-marcar"><input type="checkbox" data-raiz="juntar"' + (S.juntar ? ' checked' : '') + '> No CV, mostrar Yachts e outros trabalhos numa lista só, por data <i>(é como a gente faz)</i></label>');
+    h += secao(10, 'Habilidades', dica('habilidades') + chips(dep().habilidades, 'hab', S.habilidades) + campo('Outras habilidades, separadas por vírgula', 'outrasHab', { ph: 'Ex.: First aid, Photography' }));
+    h += secao(11, 'Formação', dica('formacao') + S.formacao.map(function (x, i) {
+      var b = 'formacao.' + i + '.';
+      return '<fieldset class="item"><legend>Formação ' + (i + 1) + '</legend>' + campo('Anos', b + 'anos', { ph: 'Ex.: 2016 – 2019' }) + campo('Escola', b + 'escola') + campo('Curso', b + 'curso') + acoesItem('formacao', i, S.formacao.length) + '</fieldset>';
+    }).join('') + '<button type="button" class="btn sec add" data-adicionar="formacao">+ Adicionar formação</button>');
+    h += secao(12, 'Referências', dica('referencias') + marca('Escrever só "References available on request"', 'referenciasPedido') +
+      (S.referenciasPedido ? '' : S.referencias.map(function (x, i) {
+        var b = 'referencias.' + i + '.';
+        return '<fieldset class="item"><legend>Referência ' + (i + 1) + '</legend>' + campo('Nome', b + 'nome', { ph: 'Ex.: Capt. Sam Taylor' }) +
+          '<div class="dupla">' + campo('Cargo', b + 'cargo', { ph: 'Ex.: Captain' }) + campo('Yacht ou empresa', b + 'barco') + '</div>' + campo('Contato', b + 'contato', { opcional: true }) + acoesItem('referencias', i, S.referencias.length) + '</fieldset>';
+      }).join('') + '<button type="button" class="btn sec add" data-adicionar="referencias">+ Adicionar referência</button>'));
+    h += secao(13, 'Hobbies', dica('hobbies') + campo('Hobbies, um por linha', 'hobbies', { area: true, linhas: 3, opcional: true }));
+    h += secao(14, 'Organizar o CV', dica('organizar') + '<p class="leve">Mude a ordem, esconda, troque o título e escolha se cada parte fica na coluna lateral.</p><ol class="secoes">' + S.ordem.map(function (id, i) {
+      var oculta = S.ocultas.indexOf(id) >= 0, area = S.areas[id] || M.secoes[id].area, lay = achar(M.layouts, S.visual.layout);
+      return '<li class="' + (oculta ? 'oculta' : '') + '"><div class="sec-topo"><b>' + M.secoes[id].nome + '</b><span class="sec-botoes">' +
+        '<button type="button" class="mini-btn" data-ordem="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Subir ' + M.secoes[id].nome + '">↑</button>' +
+        '<button type="button" class="mini-btn" data-ordem="' + i + ':1"' + (i === S.ordem.length - 1 ? ' disabled' : '') + ' aria-label="Descer ' + M.secoes[id].nome + '">↓</button></span></div>' +
+        '<div class="sec-ops"><label class="marcar"><input type="checkbox" data-mostrar="' + id + '"' + (oculta ? '' : ' checked') + '> Mostrar</label>' +
+        (lay.lado ? '<label class="marcar"><input type="checkbox" data-lado="' + id + '"' + (area === 'lado' ? ' checked' : '') + '> Na coluna lateral</label>' : '') +
+        '<label class="tit-sec"><span>Título</span><input data-titulo="' + id + '" value="' + esc(S.titulos[id] || '') + '" placeholder="' + esc(M.secoes[id].titulo) + '"></label></div></li>';
+    }).join('') + '</ol>');
+    h += parteFinal();
+    return h;
+  }
+
+  function conferir() {
+    var f = [];
+    if (S.exemplo) f.push('Ainda tem dados do exemplo (Sofia Almeida). Troque pelos seus.');
+    if (!S.pessoal.nome) f.push('Falta o seu nome.');
+    if (!S.contato.email && !S.contato.telefone) f.push('Falta um contato (WhatsApp ou e-mail).');
+    if (!S.pessoal.foto && S.visual.foto !== 'nenhuma') f.push('Falta a foto. CV de Yacht tem foto.');
+    var c = S.certificados.map(function (x) { return x.nome.toLowerCase(); }).join(' ');
+    if (c.indexOf('stcw') < 0) f.push('Não vi o STCW nos certificados. Se já tem, coloque.');
+    if (c.indexOf('eng1') < 0 && c.indexOf('eng 1') < 0) f.push('Não vi o ENG1 nos certificados. Se já tem, coloque.');
+    if (!S.iates.length && !S.trabalhos.length) f.push('Coloque pelo menos uma experiência.');
+    if (!S.vistos.some(function (v) { return v.tipo === 'US B1/B2'; })) f.push('Os Yachts pedem o visto B1/B2. Se já tem, coloque.');
+    return f;
+  }
+  function parteFinal() {
+    var f = conferir();
+    return '<section class="parte final" id="parte-baixar"><h2>Conferir e baixar</h2>' +
+      (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães olham primeiro.</div>') +
+      '<div class="pagar"><p class="preco">R$ 67</p><p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +
+      '<button type="button" class="btn grande" id="pagar">Pagar e baixar o meu CV</button>' +
+      '<p class="leve">Prefere que a gente monte por você, com diagnóstico do seu perfil? Conheça a <a href="../curriculo/">Criação de Currículo</a>.</p></div>' +
+      '<button type="button" class="mini-btn perigo recomecar" id="recomecar">Começar de novo</button></section>';
+  }
+
+  function blocoCVAntigo() {
+    return '<section class="antigo" aria-labelledby="t-antigo"><h2 id="t-antigo">Já tem um CV?</h2>' +
+      '<p>Mande o seu CV (PDF ou Word) que a gente preenche tudo para você, já em inglês e no padrão dos Yachts. Depois é só escolher o modelo e conferir.</p>' +
+      '<label class="marcar"><input type="checkbox" id="aceite-ia"> Autorizo que a inteligência artificial (Anthropic) leia o meu CV só para preencher os campos. O arquivo não fica guardado. <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></label>' +
+      '<div class="antigo-acoes"><label class="btn" id="btn-antigo" for="arquivo-antigo">Enviar meu CV</label><input type="file" id="arquivo-antigo" class="sr" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
+      '<span class="leve">ou arraste o arquivo aqui · PDF, DOCX, TXT</span></div>' +
+      '<p class="antigo-status" id="antigo-status" role="status" aria-live="polite"></p></section>';
+  }
+
+  /* ================= Mostrar e atualizar ================= */
+  var form = $('form');
+  function montar() {
+    var y = window.scrollY, foco = document.activeElement;
+    var focoCaminho = foco && (foco.getAttribute('data-c') || foco.getAttribute('data-titulo') || foco.getAttribute('data-b'));
+    form.innerHTML = blocoCVAntigo() + partes();
+    window.scrollTo(0, y);
+    if (focoCaminho) { var el = form.querySelector('[data-c="' + focoCaminho + '"],[data-titulo="' + focoCaminho + '"],[data-b="' + focoCaminho + '"]'); if (el) el.focus(); }
+    if (S.exemplo) form.insertAdjacentHTML('afterbegin', '<div class="aviso-exemplo">Os dados abaixo são de exemplo. <button type="button" class="mini-btn" id="limpar-exemplo">Apagar o exemplo e começar o meu</button></div>');
+  }
+  function mudou(remontar) { salvar(); if (remontar) montar(); desenhar(); }
+  function atualizarFinal() { var f = $('parte-baixar'); if (f) f.outerHTML = parteFinal(); }
 
   document.addEventListener('input', function (e) {
-    var t = e.target;
-    if (t.hasAttribute('data-c')) { gravar(t.getAttribute('data-c'), t.value); salvar(); desenhar(); }
-    else if (t.hasAttribute('data-titulo')) { S.titulos[t.getAttribute('data-titulo')] = t.value; salvar(); desenhar(); }
+    var t = e.target, c = t.getAttribute('data-c');
+    if (c) {
+      gravar(c, t.value);
+      var cont = form.querySelector('[data-cont="' + c + '"]'); if (cont) cont.textContent = t.value.length + ' / ' + t.maxLength;
+      salvar(); desenhar();
+    } else if (t.hasAttribute('data-titulo')) { S.titulos[t.getAttribute('data-titulo')] = t.value; salvar(); desenhar(); }
     else if (t.id === 'cor-livre') { S.visual.destaque = t.value; salvar(); desenhar(); }
   });
   document.addEventListener('change', function (e) {
-    var t = e.target;
-    if (t.hasAttribute('data-check')) { S.visual[t.getAttribute('data-check')] = t.checked; mudou(); }
-    else if (t.hasAttribute('data-checkraiz')) { S[t.getAttribute('data-checkraiz')] = t.checked; mudou(true); }
-    else if (t.hasAttribute('data-mostrar')) {
-      var id = t.getAttribute('data-mostrar');
-      S.ocultas = S.ocultas.filter(function (x) { return x !== id; }); if (!t.checked) S.ocultas.push(id);
-      t.closest('li').classList.toggle('oculta', !t.checked); mudou();
+    var t = e.target, a;
+    if (t.tagName === 'SELECT' && t.getAttribute('data-c')) {
+      var c = t.getAttribute('data-c');
+      if (/\.tipo$|pessoal\.disp$/.test(c)) return mudou(true);
+      return atualizarFinal();
     }
-    else if (t.hasAttribute('data-lado')) { S.areas[t.getAttribute('data-lado')] = t.checked ? 'lado' : 'principal'; mudou(); }
-    else if (t.id === 'cor-livre') { mudou(true); }
-    else if (t.id === 'foto' && t.files[0]) { carregarFoto(t.files[0]); }
+    if (t.tagName === 'INPUT' && t.getAttribute('data-c')) return atualizarFinal();
+    if ((a = t.getAttribute('data-b'))) { gravar(a, t.checked); return mudou(true); }
+    if ((a = t.getAttribute('data-raiz'))) { S[a] = t.checked; return mudou(true); }
+    if ((a = t.getAttribute('data-v'))) { S.visual[a] = t.checked; return mudou(); }
+    if ((a = t.getAttribute('data-mostrar'))) {
+      S.ocultas = S.ocultas.filter(function (x) { return x !== a; }); if (!t.checked) S.ocultas.push(a);
+      t.closest('li').classList.toggle('oculta', !t.checked); return mudou();
+    }
+    if ((a = t.getAttribute('data-lado'))) { S.areas[a] = t.checked ? 'lado' : 'principal'; return mudou(); }
+    if (t.id === 'filtro-layout') { filtroLayout = t.value; return mudou(true); }
+    if (t.id === 'cor-livre') return mudou(true);
+    if (t.id === 'foto' && t.files[0]) return carregarFoto(t.files[0]);
+    if (t.id === 'arquivo-antigo' && t.files[0]) return enviarAntigo(t.files[0]);
   });
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var a;
-    if ((a = b.getAttribute('data-passo')) !== null) { mostrarEtapa(+a, true); return; }
-    if ((a = b.getAttribute('data-ir')) !== null) { mostrarEtapa(etapas.length - 1, true); $('etapa').scrollIntoView({ behavior: 'smooth' }); return; }
-    if ((a = b.getAttribute('data-layout')) !== null) { S.visual.layout = a; return mudou(true); }
-    if ((a = b.getAttribute('data-fonte')) !== null) { S.visual.fonte = a; return mudou(true); }
+    if ((a = b.getAttribute('data-modelo')) !== null) { var m = a.split('|'); S.visual.layout = m[0]; S.visual.fonte = m[1]; return mudou(true); }
+    if ((a = b.getAttribute('data-filtro')) !== null) { filtroTipo = a; return mudou(true); }
     if ((a = b.getAttribute('data-paleta')) !== null) { S.visual.paleta = a; S.visual.destaque = ''; return mudou(true); }
     if ((a = b.getAttribute('data-destaque')) !== null) { S.visual.destaque = a; return mudou(true); }
     if ((a = b.getAttribute('data-ajuste')) !== null) { var p = a.split(':'); S.visual[p[0]] = isNaN(+p[1]) ? p[1] : +p[1]; return mudou(true); }
     if ((a = b.getAttribute('data-dep')) !== null) { S.pessoal.departamento = a; return mudou(true); }
-    if ((a = b.getAttribute('data-adicionar')) !== null) { S[a].push(clonar(MODELOS_ITEM[a])); mudou(true); focarUltimo(a); return; }
-    if ((a = b.getAttribute('data-remover')) !== null) { var r = a.split(':'); S[r[0]].splice(+r[1], 1); return mudou(true); }
-    if ((a = b.getAttribute('data-mover')) !== null) { var m = a.split(':'); trocar(S[m[0]], +m[1], +m[1] + +m[2]); return mudou(true); }
-    if ((a = b.getAttribute('data-ordem')) !== null) { var o = a.split(':'); trocar(S.ordem, +o[0], +o[0] + +o[1]); return mudou(true); }
-    if ((a = b.getAttribute('data-addvisto')) !== null) { alternar(S.vistos, a); return mudou(true); }
-    if ((a = b.getAttribute('data-addcert')) !== null) { alternar(S.certificados, a); return mudou(true); }
-    if ((a = b.getAttribute('data-hab')) !== null) {
-      var k = S.habilidades.indexOf(a); if (k >= 0) S.habilidades.splice(k, 1); else S.habilidades.push(a); return mudou(true);
+    if ((a = b.getAttribute('data-contrato')) !== null) { alternarTexto(S.procura.contratos, a); return mudou(true); }
+    if ((a = b.getAttribute('data-hab')) !== null) { alternarTexto(S.habilidades, a); return mudou(true); }
+    if ((a = b.getAttribute('data-cert')) !== null) {
+      var i = S.certificados.map(function (x) { return x.nome; }).indexOf(a);
+      if (i >= 0) S.certificados.splice(i, 1); else S.certificados.push({ nome: a, mes: '', ano: '' });
+      return mudou(true);
     }
-    if (b.id === 'add-hab') { var v = $('nova-hab').value.trim(); if (v && S.habilidades.indexOf(v) < 0) S.habilidades.push(v); mudou(true); $('nova-hab').focus(); return; }
+    if ((a = b.getAttribute('data-adicionar')) !== null) {
+      S[a].push(clonar(NOVO[a])); mudou(true);
+      var botao = form.querySelector('[data-adicionar="' + a + '"]'), item = botao && botao.previousElementSibling;
+      if (item) { var c = item.querySelector('input:not([type=checkbox]),select,textarea'); if (c) c.focus(); }
+      return;
+    }
+    if ((a = b.getAttribute('data-remover')) !== null) { var r = a.split(':'); S[r[0]].splice(+r[1], 1); return mudou(true); }
+    if ((a = b.getAttribute('data-mover')) !== null) { var mv = a.split(':'); trocar(S[mv[0]], +mv[1], +mv[1] + +mv[2]); return mudou(true); }
+    if ((a = b.getAttribute('data-ordem')) !== null) { var o = a.split(':'); trocar(S.ordem, +o[0], +o[0] + +o[1]); return mudou(true); }
+    if ((a = b.getAttribute('data-vista')) !== null) { document.body.setAttribute('data-vista', a); document.querySelectorAll('[data-vista]').forEach(function (x) { if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x.getAttribute('data-vista') === a); }); ajustarEscala(); window.scrollTo(0, $('vistas').offsetTop); return; }
+    if (b.id === 'ver-todos') { verTodos = !verTodos; return mudou(true); }
     if (b.id === 'tirar-foto') { S.pessoal.foto = ''; return mudou(true); }
-    if (b.id === 'limpar-exemplo') { limparExemplo(); return; }
-    if (b.id === 'pagar') { avisoPagamento(); return; }
+    if (b.id === 'limpar-exemplo') { var v = S.visual, d = S.pessoal.departamento; S = novoEstado(false); S.visual = v; S.pessoal.departamento = d; return mudou(true); }
+    if (b.id === 'recomecar') { if (confirm('Apagar tudo o que você preencheu e começar de novo?')) { S = novoEstado(false); mudou(true); window.scrollTo(0, 0); } return; }
+    if (b.id === 'pagar' || b.id === 'baixar-topo') { if (b.id === 'baixar-topo') { document.body.setAttribute('data-vista', 'editar'); $('parte-baixar').scrollIntoView({ behavior: 'smooth' }); return; } avisoPagamento(); return; }
     if (b.id === 'fechar-dialogo') { $('dialogo').close(); return; }
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.target.id === 'nova-hab' && e.key === 'Enter') { e.preventDefault(); $('add-hab').click(); }
-  });
-
   function trocar(l, i, j) { if (j < 0 || j >= l.length) return; var t = l[i]; l[i] = l[j]; l[j] = t; }
-  function alternar(lista, nome) {
-    for (var i = 0; i < lista.length; i++) if (lista[i].nome === nome) { lista.splice(i, 1); return; }
-    lista.push({ nome: nome, obs: '' });
-  }
-  function focarUltimo(nome) {
-    var itens = $('etapa').querySelectorAll('fieldset.item');
-    var ult = itens[itens.length - 1]; if (ult) { var c = ult.querySelector('input,textarea'); if (c) c.focus(); }
-  }
-  function limparExemplo() {
-    var v = S.visual, dp = S.pessoal.departamento;
-    S = novoEstado(); S.visual = v; S.exemplo = false;
-    S.pessoal = { nome: '', cargo: '', departamento: dp, resumo: '', foto: '', email: '', telefone: '', local: '', disponibilidade: '', nascimento: '', nacionalidade: '' };
-    S.vistos = []; S.certificados = []; S.experiencias = [clonar(MODELOS_ITEM.experiencias)]; S.formacao = []; S.idiomas = [{ idioma: 'Portuguese', nivel: 'Native' }, { idioma: 'English', nivel: 'Intermediate' }];
-    S.habilidades = []; S.referencias = []; S.referenciasPedido = true; S.hobbies = '';
-    mudou(true);
-  }
+  function alternarTexto(l, x) { var i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); }
 
-  // Foto: reduz para 500 px no navegador antes de guardar.
+  // Foto: corta em quadrado e reduz para 500 px antes de guardar.
   function carregarFoto(arq) {
     var leitor = new FileReader();
     leitor.onload = function () {
@@ -447,17 +522,59 @@
     leitor.readAsDataURL(arq);
   }
 
+  /* ================= CV antigo: a IA preenche ================= */
+  function status(txt, tipo) { var s = $('antigo-status'); if (s) { s.textContent = txt; s.className = 'antigo-status ' + (tipo || ''); } }
+  function enviarAntigo(arq) {
+    if (!$('aceite-ia').checked) { status('Marque a autorização acima para a gente poder ler o seu CV.', 'erro'); $('arquivo-antigo').value = ''; $('aceite-ia').focus(); return; }
+    if (arq.size > 4 * 1024 * 1024) { status('O arquivo passa de 4 MB. Mande uma versão menor.', 'erro'); return; }
+    if (!/\.(pdf|docx|txt)$/i.test(arq.name)) { status('Mande o CV em PDF, Word (.docx) ou TXT.', 'erro'); return; }
+    status('Lendo o seu CV… isso leva uns 20 segundos.', 'lendo');
+    var dados = new FormData();
+    dados.append('arquivo', arq);
+    dados.append('departamento', S.pessoal.departamento);
+    fetch(CRM + '/api/cv-leitura', { method: 'POST', body: dados })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.ok) throw new Error(res.j && res.j.erro || 'erro');
+        preencher(res.j.cv);
+        status('Pronto! Preenchemos o que encontramos no seu CV. Confira cada parte antes de baixar.', 'ok');
+        $('parte-1').scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(function (e) { status(e.message && e.message !== 'erro' && e.message.length < 160 ? e.message : 'Não conseguimos ler o seu CV agora. Tente de novo em alguns minutos ou preencha abaixo.', 'erro'); })
+      .then(function () { var a = $('arquivo-antigo'); if (a) a.value = ''; });
+  }
+  function preencher(cv) {
+    var base = vazio(), foto = S.pessoal.foto;
+    ['pessoal', 'procura', 'contato', 'dados'].forEach(function (k) { base[k] = Object.assign(base[k], cv[k] || {}); });
+    ['vistos', 'idiomas', 'certificados', 'iates', 'trabalhos', 'habilidades', 'formacao', 'referencias'].forEach(function (k) { if (Array.isArray(cv[k])) base[k] = cv[k].map(function (x) { return typeof x === 'object' ? Object.assign(clonar(NOVO[k] || {}), x) : x; }); });
+    base.hobbies = cv.hobbies || ''; base.outrasHab = cv.outrasHab || '';
+    base.referenciasPedido = !base.referencias.length;
+    base.pessoal.foto = S.exemplo ? '' : foto;
+    if (!base.pessoal.departamento || !M.departamentos[base.pessoal.departamento]) base.pessoal.departamento = S.pessoal.departamento;
+    var visual = S.visual, ordem = S.ordem, ocultas = S.ocultas, titulos = S.titulos, areas = S.areas, juntar = S.juntar;
+    S = base; S.exemplo = false; S.visual = visual; S.ordem = ordem; S.ocultas = ocultas; S.titulos = titulos; S.areas = areas; S.juntar = juntar;
+    mudou(true);
+  }
+  // Arrastar o arquivo para o quadro
+  document.addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('.antigo')) { e.preventDefault(); e.target.closest('.antigo').classList.add('arrastando'); } });
+  document.addEventListener('dragleave', function (e) { var a = e.target.closest && e.target.closest('.antigo'); if (a) a.classList.remove('arrastando'); });
+  document.addEventListener('drop', function (e) {
+    var a = e.target.closest && e.target.closest('.antigo'); if (!a) return;
+    e.preventDefault(); a.classList.remove('arrastando');
+    if (e.dataTransfer.files[0]) enviarAntigo(e.dataTransfer.files[0]);
+  });
+
   function avisoPagamento() {
     var d = $('dialogo');
     d.innerHTML = '<h2>Pagamento: próxima etapa</h2><p>Este é o rascunho do montador. Na versão final, este botão abre o pagamento de R$ 67 (Pix ou cartão) e, assim que o pagamento for aprovado, o PDF limpo chega no seu e-mail.</p><button type="button" class="btn" id="fechar-dialogo">Entendi</button>';
     d.showModal();
   }
 
-  // Proteções da prévia: sem menu do botão direito, sem arrastar e sem imprimir (a impressão mostra um aviso).
+  // Prévia: sem botão direito e sem arrastar; impressão bloqueada no CSS.
   moldura.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   moldura.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-  mostrarEtapa(0);
+  montar();
   desenhar();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenhar);
 })();

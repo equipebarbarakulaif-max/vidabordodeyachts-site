@@ -1,121 +1,140 @@
-/* Opções do montador: estruturas, letras, paletas, departamentos, dicas e o exemplo. */
+/* Opções do montador. O que aparece no CV fica em inglês; os rótulos do formulário ficam em português. */
 window.MONTADOR = {
+  // Estruturas de página. "tipo" alimenta os filtros; "paleta" é a cor do próprio modelo.
   layouts: [
-    { id: 'assinatura', nome: 'Assinatura', desc: 'O nosso modelo: lateral clara e foto no topo', lado: true },
-    { id: 'lateral', nome: 'Lateral colorida', desc: 'Coluna da esquerda toda na cor', lado: true },
-    { id: 'direita', nome: 'Lateral à direita', desc: 'Experiências na frente, dados ao lado', lado: true },
-    { id: 'faixa', nome: 'Faixa', desc: 'Faixa colorida no topo e uma coluna', lado: false },
-    { id: 'faixa2', nome: 'Faixa e colunas', desc: 'Faixa no topo e duas colunas', lado: true },
-    { id: 'minimal', nome: 'Minimalista', desc: 'Limpo, só linhas e uma coluna', lado: false },
-    { id: 'tempo', nome: 'Linha do tempo', desc: 'Experiências numa linha do tempo', lado: true },
-    { id: 'centro', nome: 'Centralizado', desc: 'Nome no centro, elegante', lado: true, contatoTopo: true }
+    { id: 'assinatura', nome: 'Assinatura', tipo: 'classico', paleta: 'vab', lado: true },
+    { id: 'lateral', nome: 'Lateral', tipo: 'forte', paleta: 'marinho-claro', lado: true },
+    { id: 'direita', nome: 'Direita', tipo: 'moderno', paleta: 'oceano', lado: true },
+    { id: 'faixa', nome: 'Faixa', tipo: 'forte', paleta: 'grafite', lado: false },
+    { id: 'faixa2', nome: 'Faixa Dupla', tipo: 'moderno', paleta: 'dourado', lado: true },
+    { id: 'minimal', nome: 'Minimal', tipo: 'minimal', paleta: 'perola', lado: false },
+    { id: 'tempo', nome: 'Timeline', tipo: 'moderno', paleta: 'menta', lado: true },
+    { id: 'centro', nome: 'Elegance', tipo: 'classico', paleta: 'areia', lado: true, contatoTopo: true }
   ],
+  tipos: [['classico', 'Clássico'], ['moderno', 'Moderno'], ['forte', 'Forte'], ['minimal', 'Minimal']],
   fontes: [
-    { id: 'classica', nome: 'Clássica', ft: 'Montserrat, Arial, sans-serif', fx: 'Montserrat, Arial, sans-serif' },
-    { id: 'forte', nome: 'Forte', ft: 'Oswald, "Arial Narrow", sans-serif', fx: 'Lato, Arial, sans-serif' },
-    { id: 'elegante', nome: 'Elegante', ft: '"Playfair Display", Georgia, serif', fx: 'Lato, Arial, sans-serif' },
+    { id: 'classica', nome: 'Classic', ft: 'Montserrat, Arial, sans-serif', fx: 'Montserrat, Arial, sans-serif' },
+    { id: 'forte', nome: 'Bold', ft: 'Oswald, "Arial Narrow", sans-serif', fx: 'Lato, Arial, sans-serif' },
+    { id: 'elegante', nome: 'Serif', ft: '"Playfair Display", Georgia, serif', fx: 'Lato, Arial, sans-serif' },
     { id: 'editorial', nome: 'Editorial', ft: '"Cormorant Garamond", Georgia, serif', fx: 'Montserrat, Arial, sans-serif' },
-    { id: 'moderna', nome: 'Moderna', ft: 'Raleway, Arial, sans-serif', fx: '"Open Sans", Arial, sans-serif' },
-    { id: 'suave', nome: 'Suave', ft: 'Nunito, Arial, sans-serif', fx: 'Nunito, Arial, sans-serif' }
+    { id: 'moderna', nome: 'Modern', ft: 'Raleway, Arial, sans-serif', fx: '"Open Sans", Arial, sans-serif' },
+    { id: 'suave', nome: 'Soft', ft: 'Nunito, Arial, sans-serif', fx: 'Nunito, Arial, sans-serif' }
   ],
   // papel = fundo da página, tinta = texto, painel = blocos coloridos, dest = destaque
   paletas: [
     { id: 'vab', nome: 'Azul Vida a Bordo', papel: '#ffffff', tinta: '#1f2a37', suave: '#56606d', painel: '#002445', painelTinta: '#ffffff', dest: '#0082A0' },
-    { id: 'perola', nome: 'Pérola e Marinho', papel: '#fbfaf7', tinta: '#1d2433', suave: '#5d6472', painel: '#1f3a5f', painelTinta: '#ffffff', dest: '#1f3a5f' },
+    { id: 'perola', nome: 'Branco Pérola', papel: '#fbfaf7', tinta: '#1d2433', suave: '#5d6472', painel: '#1f3a5f', painelTinta: '#ffffff', dest: '#1f3a5f' },
+    { id: 'gelo', nome: 'Prata Gelo', papel: '#f3f5f8', tinta: '#1d2633', suave: '#5a6573', painel: '#3d5a80', painelTinta: '#ffffff', dest: '#3d5a80' },
     { id: 'areia', nome: 'Areia', papel: '#f7f2eb', tinta: '#2b2520', suave: '#6b6058', painel: '#BAA28C', painelTinta: '#2b2520', dest: '#8a6d4f' },
-    { id: 'dourado', nome: 'Dourado', papel: '#ffffff', tinta: '#1f2a37', suave: '#5b6470', painel: '#002445', painelTinta: '#ffffff', dest: '#b08d57' },
-    { id: 'oceano', nome: 'Oceano', papel: '#f4f8fb', tinta: '#16283a', suave: '#536577', painel: '#0f4c75', painelTinta: '#ffffff', dest: '#1b8ab5' },
-    { id: 'menta', nome: 'Menta', papel: '#f4f9f6', tinta: '#1c2d27', suave: '#55665f', painel: '#2f6f5e', painelTinta: '#ffffff', dest: '#3f9a7f' },
-    { id: 'ingles', nome: 'Verde inglês', papel: '#ffffff', tinta: '#1d2a24', suave: '#5a665f', painel: '#1f3d33', painelTinta: '#f3efe4', dest: '#a8874f' },
-    { id: 'bordo', nome: 'Bordô', papel: '#fffdfb', tinta: '#2a1d20', suave: '#6a5a5d', painel: '#5a1f2b', painelTinta: '#ffffff', dest: '#a8783a' },
-    { id: 'grafite', nome: 'Grafite', papel: '#ffffff', tinta: '#202326', suave: '#5f656b', painel: '#2b2f33', painelTinta: '#ffffff', dest: '#3d8fc4' },
-    { id: 'coral', nome: 'Coral', papel: '#ffffff', tinta: '#262a33', suave: '#626772', painel: '#2d3142', painelTinta: '#ffffff', dest: '#d9674e' },
-    { id: 'noite', nome: 'Noite (escuro)', papel: '#161a20', tinta: '#e9ecf0', suave: '#a7afb9', painel: '#0d1014', painelTinta: '#e9ecf0', dest: '#d4b483' },
-    { id: 'marinho', nome: 'Marinho (escuro)', papel: '#002445', tinta: '#eef2f6', suave: '#aab9c9', painel: '#001a33', painelTinta: '#ffffff', dest: '#BAA28C' }
+    { id: 'oceano', nome: 'Azul Céu', papel: '#f4f8fb', tinta: '#16283a', suave: '#536577', painel: '#0f4c75', painelTinta: '#ffffff', dest: '#1b8ab5' },
+    { id: 'coral', nome: 'Marfim e Vermelho', papel: '#fffdf8', tinta: '#262a33', suave: '#626772', painel: '#2d3142', painelTinta: '#ffffff', dest: '#c8453b' },
+    { id: 'menta', nome: 'Menta do Mar', papel: '#f4f9f6', tinta: '#1c2d27', suave: '#55665f', painel: '#2f6f5e', painelTinta: '#ffffff', dest: '#3f9a7f' },
+    { id: 'marinho-claro', nome: 'Azul Marinho', papel: '#ffffff', tinta: '#1d2433', suave: '#59606c', painel: '#14213d', painelTinta: '#ffffff', dest: '#d4b06a' },
+    { id: 'ingles', nome: 'Verde Inglês', papel: '#ffffff', tinta: '#1d2a24', suave: '#5a665f', painel: '#1f3d33', painelTinta: '#f3efe4', dest: '#a8874f' },
+    { id: 'grafite', nome: 'Grafite', papel: '#ffffff', tinta: '#202326', suave: '#5f656b', painel: '#2b2f33', painelTinta: '#ffffff', dest: '#4aa8e0' },
+    { id: 'dourado', nome: 'Marinho e Dourado', papel: '#ffffff', tinta: '#1f2a37', suave: '#5b6470', painel: '#002445', painelTinta: '#ffffff', dest: '#b08d57' },
+    { id: 'bordo', nome: 'Bordô', papel: '#fffdfb', tinta: '#2a1d20', suave: '#6a5a5d', painel: '#4a1626', painelTinta: '#ffffff', dest: '#d9a441' },
+    { id: 'noite', nome: 'Preto Noite (escuro)', papel: '#161a20', tinta: '#e9ecf0', suave: '#a7afb9', painel: '#0d1014', painelTinta: '#e9ecf0', dest: '#e0574f' },
+    { id: 'marinho', nome: 'Marinho (escuro)', papel: '#002445', tinta: '#eef2f6', suave: '#aab9c9', painel: '#001a33', painelTinta: '#ffffff', dest: '#BAA28C' },
+    { id: 'teal', nome: 'Oceano Profundo (escuro)', papel: '#0f2a30', tinta: '#e6f0f1', suave: '#9fb9bd', painel: '#0a1d21', painelTinta: '#e6f0f1', dest: '#f0a35e' }
   ],
-  destaques: ['#0082A0', '#002445', '#1b8ab5', '#3f9a7f', '#2f6f5e', '#b08d57', '#BAA28C', '#a8783a', '#d9674e', '#c0392b', '#7a2e3b', '#6c5ce7', '#2b2f33', '#000000'],
+  destaques: ['#E8C26A', '#F4A259', '#F26C4F', '#E5484D', '#E86FA6', '#7C5CFF', '#2F6FA3', '#0082A0', '#5AC8FA', '#1FA2A6', '#2E9E6B', '#AB8946', '#BAA28C', '#111111'],
 
-  // Sugestões por departamento: cargos, certificados e habilidades (em inglês, como vai no CV).
+  // Por departamento: cargos, certificados e habilidades (como vão no CV, em inglês).
   departamentos: {
     deck: {
-      nome: 'Deck (convés)',
-      cargos: ['Junior Deckhand', 'Deckhand', 'Lead Deckhand', 'Bosun', 'Mate', 'Chief Officer', 'Captain'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD', 'RYA Powerboat Level 2', 'RYA VHF/SRC', 'RYA Yachtmaster Offshore', 'PWC Instructor'],
-      habilidades: ['Tender driving', 'Line handling', 'Washdowns', 'Teak care', 'Varnishing and paintwork', 'Water toys and watersports', 'Anchoring and mooring']
+      nome: 'Deck',
+      cargos: ['Junior Deckhand', 'Deckhand', 'Lead Deckhand', 'Bosun', 'Deck/Engineer', 'Mate', 'Chief Officer', 'Captain', 'Relief Captain'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'RYA Powerboat Level 2', 'RYA VHF/SRC', 'RYA Yachtmaster Offshore', 'Yachtmaster Coastal', 'PWC Instructor', 'Advanced Fire Fighting', 'Medical First Aid'],
+      habilidades: ['Tender driving', 'Line handling', 'Anchoring and mooring', 'Washdowns', 'Teak care', 'Varnishing and paintwork', 'Fibreglass and gelcoat repair', 'Water toys and watersports', 'Diving', 'Navigation and watchkeeping', 'Rope work', 'Tender maintenance']
+    },
+    engenharia: {
+      nome: 'Engineering',
+      cargos: ['Junior Engineer', '3rd Engineer', '2nd Engineer', 'Chief Engineer', 'Sole Engineer', 'ETO', 'Motorman'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'AEC 1', 'AEC 2', 'MEOL (Yacht)', 'Y4', 'Y3', 'Advanced Fire Fighting', 'Medical First Aid'],
+      habilidades: ['MTU', 'Caterpillar', 'MAN', 'Generators', 'Watermakers', 'Stabilisers', 'Sewage treatment', 'HVAC and refrigeration', 'Hydraulics', 'Electrical systems', 'Tenders and toys maintenance', 'Welding and fabrication', 'Planned maintenance software', 'Dry dock and refit']
     },
     interior: {
       nome: 'Interior',
-      cargos: ['Junior Stewardess', 'Junior Steward', 'Stewardess', 'Steward', '2nd Stewardess', 'Chief Stewardess', 'Housekeeper', 'Laundry Stewardess'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD', 'Food Hygiene Level 2', 'WSET Level 1', 'WSET Level 2', 'Barista course'],
-      habilidades: ['Guest service', 'Silver service', 'Table setting', 'Housekeeping', 'Laundry and pressing', 'Turndown service', 'Wine service', 'Cocktails', 'Flower arranging', 'Discretion']
-    },
-    engenharia: {
-      nome: 'Engenharia',
-      cargos: ['Junior Engineer', '3rd Engineer', '2nd Engineer', 'Chief Engineer', 'Sole Engineer', 'ETO'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD', 'AEC 1', 'AEC 2', 'MEOL', 'Y4'],
-      habilidades: ['Generators', 'Watermakers', 'HVAC', 'Electrical systems', 'Tender maintenance', 'Planned maintenance', 'Hydraulics']
+      cargos: ['Junior Stewardess', 'Junior Steward', 'Stewardess', 'Steward', '2nd Stewardess', 'Chief Stewardess', 'Purser', 'Housekeeper', 'Laundry Stewardess', 'Masseuse / Beauty Therapist', 'Nanny'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'WSET Level 1', 'WSET Level 2', 'Barista course', 'GUEST Interior course', 'Medical First Aid'],
+      habilidades: ['Guest service', 'Silver service', 'Table setting', 'Housekeeping', 'Laundry and pressing', 'Turndown service', 'Wine service', 'Cocktails', 'Barista coffee', 'Flower arranging', 'Inventory', 'Discretion']
     },
     galley: {
-      nome: 'Galley (cozinha)',
-      cargos: ['Crew Chef', 'Sole Chef', 'Sous Chef', 'Head Chef'],
-      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD', 'Food Hygiene Level 2', 'Food Hygiene Level 3', "Ship's Cook Certificate"],
-      habilidades: ['Menu planning', 'Fine dining', 'Dietary requirements', 'Provisioning', 'Crew meals', 'Pastry', 'Galley hygiene']
+      nome: 'Galley',
+      cargos: ['Crew Chef', 'Sole Chef', 'Sous Chef', 'Head Chef', 'Cook / Stewardess'],
+      certificados: ['STCW Basic Safety', 'ENG1 Medical', 'PDSD (Designated Security Duties)', 'Food Hygiene Level 2', 'Food Hygiene Level 3', "Ship's Cook Certificate", 'Medical First Aid'],
+      habilidades: ['Menu planning', 'Fine dining', 'Dietary requirements', 'Vegan and vegetarian', 'Provisioning', 'Crew meals', 'Pastry', 'Bread', 'Sushi', 'Galley hygiene', 'Budget control']
     }
   },
-  vistos: ['B1/B2 Visa', 'Schengen', 'Brazilian Passport', 'European Passport', 'Seaman\'s Book'],
-  niveis: ['Native', 'Fluent', 'Advanced', 'Intermediate', 'Basic'],
 
-  // Seções do CV: título padrão (em inglês) e onde ficam quando o modelo tem coluna lateral.
+  // Opções que vão para o CV (em inglês)
+  disponibilidade: ['Immediately', "2 weeks' notice", '1 month', '2 months'],
+  tamanhos: ['Any size', 'Up to 30 m', '30–50 m', '50–70 m', '70–100 m', '100 m+'],
+  usos: ['Private', 'Charter', 'Private & Charter'],
+  contratos: ['Permanent', 'Rotation', 'Seasonal', 'Temporary / Relief', 'Freelance / Daywork'],
+  fumante: ['Non-smoker', 'Smoker'],
+  tatuagens: ['No tattoos', 'No visible tattoos', 'Visible tattoos'],
+  vistos: ['US B1/B2', 'US C1/D', 'Schengen', 'EU passport', 'UK passport', 'Australian visa', 'Other'],
+  niveis: ['Native', 'Fluent', 'Good', 'Basic'],
+  tiposBarco: ['M/Y', 'S/Y', 'Explorer', 'Catamaran', 'Support yacht'],
+  saidas: ['End of contract', 'End of season', 'Yacht sold', 'Career progression', 'Personal reasons'],
+  meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+
+  // Dicas de cada parte (para a Bárbara revisar).
+  dicas: {
+    modelo: 'Na dúvida, fique com o modelo Assinatura e cores claras: é o que a gente usa nos CVs que monta. Fundo escuro chama atenção, mas gasta mais tinta se o capitão imprimir.',
+    sobre: 'Escreva de 2 a 3 linhas: sua experiência, tamanho dos barcos e o que você oferece a bordo. Foto no padrão de Yacht: cabeça e ombros, sorriso, bem arrumada ou de uniforme.',
+    dados: 'Não coloque número de passaporte nem de certificados: o CV passa por muitas mãos. Os Yachts pedem o visto americano B1/B2.',
+    certificados: 'Coloque a validade quando tiver: o capitão confere STCW e ENG1 primeiro.',
+    iates: 'A ordem do mais recente para o mais antigo é feita sozinha. De 3 a 6 linhas por barco, com números: hóspedes, tripulação, tamanho do tender, milhas. Não invente nada.',
+    outras: 'Navios, hotéis, restaurantes, cruzeiros: seja breve e mostre o que serve a bordo (atendimento, discrição, atenção aos detalhes, apresentação, higiene).',
+    referencias: 'Cartas de referência são obrigatórias nos Yachts e precisam ser bem escritas. Peça autorização antes de colocar o contato de alguém.',
+    area: 'Escolha a área da vaga que você quer. Quem está começando costuma entrar como Junior Stewardess, Deckhand ou Crew Chef.',
+    procura: 'Seja realista no cargo: comece pela posição de entrada da sua área. Aceitar vários tipos de contrato aumenta as chances.',
+    contato: 'Coloque o WhatsApp com o código do país (+55) e um e-mail profissional, com o seu nome. Confira se não tem erro: é por aqui que o capitão vai te chamar.',
+    habilidades: 'Marque só o que você realmente sabe fazer. Na entrevista e no trial perguntam sobre cada uma.',
+    formacao: 'Coloque a formação principal e cursos que ajudam a bordo: hotelaria, gastronomia, idiomas, mergulho.',
+    hobbies: 'Uma linha basta. Esportes e atividades em equipe contam pontos: mostram que você convive bem em espaço pequeno.',
+    organizar: 'O capitão lê o CV em poucos segundos: deixe a experiência e os certificados bem à vista e esconda o que não ajuda.'
+  },
+
+  // Seções do CV: título padrão e lugar quando o modelo tem coluna lateral.
   secoes: {
-    resumo: { nome: 'Sobre você (resumo)', titulo: 'Profile', area: 'lado' },
+    resumo: { nome: 'Resumo', titulo: 'About me', area: 'lado' },
     contato: { nome: 'Contato', titulo: 'Contact', area: 'lado' },
-    vistos: { nome: 'Vistos e passaportes', titulo: 'Visas', area: 'lado' },
-    certificados: { nome: 'Certificados', titulo: 'Certificates / Trainings', area: 'lado' },
+    procura: { nome: 'O que procura', titulo: 'Looking for', area: 'lado' },
+    dados: { nome: 'Dados pessoais', titulo: 'Personal details', area: 'lado' },
+    vistos: { nome: 'Vistos', titulo: 'Visas', area: 'lado' },
     idiomas: { nome: 'Idiomas', titulo: 'Languages', area: 'lado' },
+    certificados: { nome: 'Certificados', titulo: 'Certificates & Qualifications', area: 'lado' },
     habilidades: { nome: 'Habilidades', titulo: 'Skills', area: 'lado' },
     hobbies: { nome: 'Hobbies', titulo: 'Hobbies', area: 'lado' },
-    experiencia: { nome: 'Experiências', titulo: 'Experiences', area: 'principal' },
+    iates: { nome: 'Experiência em Yachts', titulo: 'Yacht Experience', area: 'principal' },
+    outras: { nome: 'Outras experiências', titulo: 'Other Experience', area: 'principal' },
     formacao: { nome: 'Formação', titulo: 'Education', area: 'principal' },
     referencias: { nome: 'Referências', titulo: 'References', area: 'principal' }
   },
-  ordem: ['resumo', 'contato', 'experiencia', 'vistos', 'certificados', 'idiomas', 'formacao', 'habilidades', 'referencias', 'hobbies'],
+  ordem: ['resumo', 'contato', 'iates', 'outras', 'procura', 'dados', 'vistos', 'idiomas', 'certificados', 'habilidades', 'formacao', 'referencias', 'hobbies'],
 
-  // Dicas de cada etapa (para a Bárbara revisar).
-  dicas: {
-    visual: 'Na dúvida, fique com o modelo Assinatura e cores claras: é o que a gente usa nos CVs que monta. Fundo escuro chama atenção, mas gasta mais tinta se o capitão imprimir.',
-    area: 'Escolha a área da vaga que você quer. As sugestões de cargo, certificados e habilidades mudam conforme a área.',
-    sobre: 'Escreva de 3 a 4 linhas sobre quem você é e o que oferece a bordo. Foto no padrão de Yacht: rosto bem iluminado, fundo claro, sorriso e aparência arrumada.',
-    contato: 'Coloque o WhatsApp com o código do país (+55) e quando você pode começar. Não coloque número de passaporte nem de documentos: o CV passa por muitas mãos.',
-    vistos: 'Os Yachts pedem o visto B1/B2 americano. Coloque também o passaporte e a validade.',
-    certificados: 'STCW Basic Safety e ENG1 são os primeiros que o capitão confere. Coloque a validade de cada um.',
-    experiencia: 'Tudo numa lista só, da mais recente para a mais antiga, sem separar navio, hotel ou restaurante. Para cada vaga, 3 ou 4 tópicos que mostrem o que importa num Yacht: atendimento, discrição, atenção aos detalhes, apresentação e higiene. Não invente nada: só o que você fez de verdade.',
-    formacao: 'Coloque a formação principal e cursos que ajudem na vaga (hotelaria, gastronomia, idiomas).',
-    idiomas: 'Seja sincero no nível: na entrevista o inglês aparece na hora.',
-    habilidades: 'Escolha as que você realmente domina. Menos e verdadeiro vale mais que uma lista enorme.',
-    referencias: 'Cartas de referência são obrigatórias nos Yachts e precisam ser bem escritas. No CV, você pode só escrever "available on request".',
-    hobbies: 'Uma linha basta. Esportes e atividades de equipe contam pontos a bordo.',
-    organizar: 'Mude a ordem, esconda o que não quer mostrar, troque o título e escolha se cada parte fica na coluna lateral ou no corpo.'
-  },
-
-  // Exemplo (pessoa fictícia) para a prévia não começar vazia.
+  // Exemplo fictício para a prévia não começar vazia.
   exemplo: {
-    pessoal: {
-      nome: 'Sofia Almeida', cargo: 'Junior Stewardess', departamento: 'interior',
-      resumo: 'Warm and detail-oriented hospitality professional with experience in fine dining and luxury hotels. Discreet, organised and used to high guest standards. Ready to bring attentive, five-star service to a Yacht interior team.',
-      foto: '', email: 'sofia.almeida@email.com', telefone: '+55 11 90000 0000', local: 'Antibes, France',
-      disponibilidade: 'Now', nascimento: '1998-03-15', nacionalidade: 'Brazilian'
-    },
-    vistos: [{ nome: 'B1/B2 Visa', obs: 'expires 2034' }, { nome: 'Brazilian Passport', obs: 'valid' }, { nome: 'Schengen', obs: 'visa-free (Brazilian)' }],
-    certificados: [{ nome: 'STCW Basic Safety', obs: 'exp. 2030' }, { nome: 'ENG1 Medical', obs: 'exp. 2028' }, { nome: 'Food Hygiene Level 2', obs: '' }],
-    experiencias: [
-      { cargo: 'Waitress', empresa: 'Fine Dining Restaurant', detalhe: '', local: 'São Paulo, Brazil', inicio: '01/2023', fim: '04/2025', topicos: 'Table and wine service for a discerning clientele\nMenu and wine recommendations\nTable setting and silverware polishing\nTeamwork in a fast-paced, high-volume service' },
-      { cargo: 'Receptionist', empresa: 'Luxury Hotel', detalhe: '', local: 'Rio de Janeiro, Brazil', inicio: '03/2021', fim: '12/2022', topicos: 'Welcomed international guests at the front desk\nManaged check-in, check-out and reservations\nHandled special requests with discretion' },
-      { cargo: 'Housekeeping Attendant', empresa: 'Boutique Hotel', detalhe: '', local: 'Florianópolis, Brazil', inicio: '01/2020', fim: '02/2021', topicos: 'Prepared guest rooms to the hotel\'s standards\nTurndown service and amenity set-up\nLaundry and linen management' }
+    pessoal: { nome: 'Sofia Almeida', cargo: 'Junior Stewardess', cargo2: '', local: 'Antibes, France', disp: 'Immediately', dispData: '', departamento: 'interior',
+      resumo: 'Warm and detail-oriented hospitality professional with experience in fine dining and luxury hotels. Discreet, organised and used to high guest standards.', foto: '' },
+    procura: { cargo: 'Stewardess', tamanho: '40–70 m'.replace('40', '50'), uso: 'Private & Charter', contratos: ['Permanent', 'Seasonal'], salario: '' },
+    contato: { telefone: '+55 11 90000 0000', email: 'sofia.almeida@email.com', social: '' },
+    dados: { nascimento: '1998-03-15', nacionalidade: 'Brazilian', passaporte2: '', fumante: 'Non-smoker', tatuagens: 'No visible tattoos', seaman: '', cnh: '' },
+    vistos: [{ tipo: 'US B1/B2', outro: '', mes: 'Jun', ano: '2034' }, { tipo: 'Schengen', outro: '', mes: '', ano: '' }],
+    idiomas: [{ idioma: 'Portuguese', nivel: 'Native' }, { idioma: 'English', nivel: 'Fluent' }, { idioma: 'Spanish', nivel: 'Good' }],
+    certificados: [{ nome: 'STCW Basic Safety', mes: 'Mar', ano: '2030' }, { nome: 'ENG1 Medical', mes: 'Jan', ano: '2028' }, { nome: 'Food Hygiene Level 2', mes: '', ano: '' }],
+    iates: [{ tipo: 'M/Y', nome: 'Example', nda: false, tamanho: '45', unidade: 'm', cargo: 'Junior Stewardess', contrato: 'Seasonal', mesIni: 'May', anoIni: '2025', mesFim: 'Oct', anoFim: '2025', atual: false, area: 'West Med', hospedes: '10 guests, 9 crew', motores: '', topicos: 'Guest cabin housekeeping and turndown service\nBreakfast, lunch and dinner service\nGuest laundry, pressing and folding\nInterior detailing to five-star standards', saida: 'End of season' }],
+    trabalhos: [
+      { cargo: 'Waitress', empresa: 'Fine Dining Restaurant', local: 'São Paulo, Brazil', mesIni: 'Jan', anoIni: '2023', mesFim: 'Apr', anoFim: '2025', atual: false, topicos: 'Table and wine service for a discerning clientele\nTeamwork in a fast-paced, high-volume service' },
+      { cargo: 'Receptionist', empresa: 'Luxury Hotel', local: 'Rio de Janeiro, Brazil', mesIni: 'Mar', anoIni: '2021', mesFim: 'Dec', anoFim: '2022', atual: false, topicos: 'Welcomed international guests at the front desk\nHandled special requests with discretion' }
     ],
-    formacao: [{ curso: 'Hospitality Management', escola: 'Example University', ano: '2019' }],
-    idiomas: [{ idioma: 'Portuguese', nivel: 'Native' }, { idioma: 'English', nivel: 'Fluent' }, { idioma: 'Spanish', nivel: 'Intermediate' }],
-    habilidades: ['Guest service', 'Silver service', 'Housekeeping', 'Wine service'],
+    habilidades: ['Guest service', 'Silver service', 'Housekeeping', 'Wine service'], outrasHab: '',
+    formacao: [{ anos: '2016 – 2019', escola: 'Example University', curso: 'Hospitality Management' }],
     referencias: [], referenciasPedido: true,
-    hobbies: 'Swimming, yoga and travelling'
+    hobbies: 'Swimming\nYoga\nTravelling'
   }
 };
