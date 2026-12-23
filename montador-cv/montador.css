@@ -149,7 +149,7 @@ fieldset.linha .item-acoes { grid-column: 1 / -1; }
 
 .aviso-impressao { display: none; }
 @media print {
-  body > * { display: none !important; }
+  body:not(.modo-pago) > * { display: none !important; }
   .aviso-impressao { display: block !important; font: 20px Arial; padding: 40px; }
 }
 
@@ -206,8 +206,43 @@ p.dica::before { content: "⚓"; position: absolute; left: 13px; top: 8px; color
   .vistas { display: flex; position: sticky; top: 0; z-index: 20; gap: 6px; padding: 10px 16px; background: var(--gelo); border-bottom: 1px solid var(--borda); }
   .vistas button { flex: 1; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 10px; padding: 10px; font: 700 14px Montserrat, sans-serif; cursor: pointer; }
   .vistas button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-  body:not([data-vista="previa"]) .previa { display: none; }
+  body:not([data-vista="previa"]) .previa { position: absolute; left: -10000px; top: 0; width: 794px; visibility: hidden; } /* escondida, mas medida: o contador de páginas continua certo */
   body[data-vista="previa"] .editor { display: none; }
   .dupla { grid-template-columns: 1fr; }
   .linha-idioma { grid-template-columns: 1fr 110px auto; }
 }
+
+/* ===== Pagamento ===== */
+.dialogo { width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; }
+.dialogo .campo { display: block; margin: 10px 0; }
+.dialogo .campo span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.dialogo .campo input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid var(--borda); border-radius: 10px; font: 15px Montserrat, sans-serif; }
+.dialogo .campo input:focus-visible, .dialogo textarea:focus-visible, .dialogo a:focus-visible, .dialogo button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.dialogo .marcar { align-items: flex-start; }
+.dialogo .marcar input { flex: none; margin-top: 2px; }
+.dialogo-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.erro-pagar { color: #b3261e; font-size: 14px; font-weight: 600; margin: 6px 0 0; min-height: 1em; }
+.pix { border: 1.5px solid var(--borda); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.pix p { margin: 4px 0 8px; }
+.pix textarea { width: 100%; box-sizing: border-box; height: 64px; font: 12px monospace; border: 1px solid var(--borda); border-radius: 8px; padding: 6px; margin-bottom: 8px; resize: none; word-break: break-all; }
+.esperando { font-size: 14px; background: var(--gelo); border-radius: 10px; padding: 10px 12px; }
+
+/* ===== Página de baixar (depois de pago) ===== */
+.msg-pago { max-width: 640px; margin: 24px auto; text-align: center; font-size: 16px; background: #fff; border-radius: 12px; padding: 18px; }
+.modo-pago:not(.liberado) .montador, .modo-pago:not(.liberado) .vistas { display: none; }
+.modo-pago .moldura, .modo-pago .escala, .modo-pago .escala * { user-select: text; -webkit-user-select: text; }
+.modo-pago.sem-edicao .editor, .modo-pago.sem-edicao .vistas { display: none; }
+.modo-pago.sem-edicao .montador { grid-template-columns: minmax(0, 820px); justify-content: center; }
+.modo-pago.sem-edicao .previa { display: block !important; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body.modo-pago { background: #fff !important; margin: 0; padding: 0; }
+  body.modo-pago > *:not(.montador) { display: none !important; }
+  body.modo-pago .montador { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  body.modo-pago .editor, body.modo-pago .previa-topo, body.modo-pago .previa-nota, body.modo-pago #quebras { display: none !important; }
+  body.modo-pago .previa { display: block !important; position: static !important; visibility: visible !important; left: auto !important; width: auto !important; }
+  body.modo-pago .moldura { height: auto !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; }
+  body.modo-pago .escala { position: static !important; transform: none !important; width: 210mm !important; }
+  body.modo-pago .cv { width: 210mm; min-height: calc(var(--paginas, 1) * 296mm) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.marcar a { display: inline; }

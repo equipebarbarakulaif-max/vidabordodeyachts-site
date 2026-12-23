@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baixar o meu CV de Yacht · Vida a Bordo de Yachts</title>
+<meta name="description" content="Monte o seu currículo no padrão dos Yachts de Luxo: escolha o modelo, as cores e a letra, preencha em português e baixe em PDF.">
+<!-- Página do link pessoal de cada compra: nunca indexar. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#002445">
+<link rel="icon" type="image/png" href="../../img/simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Raleway:wght@500;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../montador.css">
+<link rel="stylesheet" href="../cv.css">
+</head>
+<body class="modo-pago">
+<header class="topo">
+  <a href="../../" class="marca"><img src="../../img/logo-claro.png" alt="Vida a Bordo de Yachts, ir para a página inicial"></a>
+  <div class="topo-texto">
+    <span class="sobrelinha">Pagamento aprovado</span>
+    <h1>O seu CV de Yacht está liberado</h1>
+    <p>Confira, corrija o que quiser e baixe o PDF. Este link é só seu: guarde o e-mail para baixar de novo.</p>
+  </div>
+</header>
+
+<div class="vistas" id="vistas" role="group" aria-label="Alternar entre preencher e ver a prévia">
+  <button type="button" data-vista="editar" aria-pressed="true">Preencher</button>
+  <button type="button" data-vista="previa" aria-pressed="false">Ver prévia</button>
+</div>
+
+<p class="msg-pago" id="msg-pago" role="status" aria-live="polite">Abrindo o seu CV…</p>
+
+<main class="montador">
+  <div class="editor" id="form" aria-label="Preencher o currículo"></div>
+
+  <section class="previa" aria-label="Prévia do currículo">
+    <div class="previa-topo">
+      <b>Prévia</b> <span id="paginas"></span>
+      <button type="button" class="btn btn-baixar" id="baixar-topo">Baixar o PDF</button>
+    </div>
+    <div id="moldura" class="moldura">
+      <div id="escala" class="escala"><div id="cv"></div><div id="quebras"></div></div>
+    </div>
+    <p class="previa-nota">As linhas tracejadas mostram onde a página vira no PDF.</p>
+  </section>
+</main>
+
+
+
+<footer class="rodape">
+  <a href="../../">vidabordodeyachts.com.br</a> · <a href="../../privacidade/">Privacidade</a> · @vidabordodeyachts<br>Bárbara Kulaif Aboud · CNPJ 60.321.788/0001-60 · <a href="mailto:contato@vidabordodeyachts.com.br">contato@vidabordodeyachts.com.br</a>
+</footer>
+
+<dialog id="dialogo" class="dialogo"></dialog>
+
+<script src="../dados.js"></script>
+<script src="../montador.js"></script>
+</body>
+</html>

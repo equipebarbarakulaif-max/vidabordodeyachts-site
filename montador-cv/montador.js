@@ -1,5 +1,7 @@
 /* Montador de CV de Yacht: uma página com as partes numeradas + prévia ao vivo com marca d'água.
-   O que a pessoa preenche fica salvo só neste navegador. O CV antigo é lido pela IA no CRM e não é guardado. */
+   O que a pessoa preenche fica salvo só neste navegador até ela pagar; aí o CV vai para o CRM e o link de baixar chega por e-mail.
+   O CV antigo é lido pela IA no CRM e só é guardado se a pessoa marcar a caixa opcional.
+   Página de baixar (baixar/?p=…&t=…): o mesmo montador, sem marca d'água, com o CV que está no CRM. */
 (function () {
   'use strict';
   var M = window.MONTADOR;
@@ -7,6 +9,14 @@
   var A4 = 1123;
   var params = new URLSearchParams(location.search);
   var CRM = params.get('crm') || 'https://crm-vida-a-bordo.vercel.app';
+  var PAGO = document.body.classList.contains('modo-pago');
+  var RAIZ = PAGO ? '../../' : '../';
+  var PEDIDO = PAGO ? { id: Number(params.get('p')), token: params.get('t') || '' } : null;
+  var podeEditar = false;
+  function chamar(rota, corpo) {
+    return fetch(CRM + '/api/montador/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+  }
 
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
   function visualPadrao() { return { layout: 'assinatura', fonte: 'classica', paleta: '', destaque: '', foto: 'circulo', fotoTam: 140, tamanho: 1, espaco: 1, titMaiusc: true, nomeMaiusc: true }; }
@@ -29,7 +39,8 @@
     return s;
   }
   var S;
-  try { S = JSON.parse(localStorage.getItem(CHAVE)) || novoEstado(true); } catch (e) { S = novoEstado(true); }
+  if (PAGO) CHAVE = 'vab-montador-cv-pago-' + PEDIDO.id;
+  try { S = JSON.parse(localStorage.getItem(CHAVE)) || (PAGO ? null : novoEstado(true)); } catch (e) { S = PAGO ? null : novoEstado(true); }
   var verTodos = false, filtroTipo = '', filtroLayout = '';
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* espaço cheio: segue sem salvar */ } }
 
@@ -181,6 +192,7 @@
     cv.style.minHeight = A4 + 'px';
     var paginas = Math.max(1, Math.ceil((cv.scrollHeight - 4) / A4));
     cv.style.minHeight = (paginas * A4) + 'px';
+    cv.style.setProperty('--paginas', paginas);
     var q = '';
     for (var i = 1; i < paginas; i++) q += '<div class="quebra" style="top:' + (i * A4) + 'px"><span>página ' + (i + 1) + '</span></div>';
     $('quebras').innerHTML = q;
@@ -408,6 +420,10 @@
   }
   function parteFinal() {
     var f = conferir();
+    if (PAGO) return '<section class="parte final" id="parte-baixar"><h2>Baixar o meu CV</h2>' +
+      (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="pagar"><button type="button" class="btn grande" id="baixar-pdf">Baixar o PDF</button>' +
+      '<p class="leve">Na janela que abrir, escolha <b>Salvar como PDF</b> e deixe as margens em <b>Nenhuma</b>. Pode corrigir e baixar de novo pelo link do seu e-mail.</p></div></section>';
     return '<section class="parte final" id="parte-baixar"><h2>Conferir e baixar</h2>' +
       (f.length ? '<div class="conferir"><b>Antes de baixar, confira:</b><ul>' + f.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '<div class="conferir ok"><b>Tudo certo!</b> O seu CV tem o que os capitães olham primeiro.</div>') +
       '<div class="pagar"><p class="preco">R$ 67</p><p>Você recebe o PDF limpo, sem a marca de prévia, em alta qualidade, pronto para mandar para agências e capitães.</p>' +
@@ -419,7 +435,8 @@
   function blocoCVAntigo() {
     return '<section class="antigo" aria-labelledby="t-antigo"><h2 id="t-antigo">Já tem um CV?</h2>' +
       '<p>Mande o seu CV (PDF ou Word) que a gente preenche tudo para você, já em inglês e no padrão dos Yachts. Depois é só escolher o modelo e conferir.</p>' +
-      '<label class="marcar"><input type="checkbox" id="aceite-ia"> Autorizo que a inteligência artificial (Anthropic) leia o meu CV só para preencher os campos. O arquivo não fica guardado. <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></label>' +
+      '<label class="marcar"><input type="checkbox" id="aceite-ia"><span>Autorizo que a inteligência artificial (Anthropic) leia o meu CV só para preencher os campos. <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></span></label>' +
+      '<label class="marcar"><input type="checkbox" id="guardar-cv"><span>Opcional: pode guardar o meu CV para melhorar o montador. Se não marcar, o arquivo não fica guardado.</span></label>' +
       '<div class="antigo-acoes"><label class="btn" id="btn-antigo" for="arquivo-antigo">Enviar meu CV</label><input type="file" id="arquivo-antigo" class="sr" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">' +
       '<span class="leve">ou arraste o arquivo aqui · PDF, DOCX, TXT</span></div>' +
       '<p class="antigo-status" id="antigo-status" role="status" aria-live="polite"></p></section>';
@@ -430,10 +447,10 @@
   function montar() {
     var y = window.scrollY, foco = document.activeElement;
     var focoCaminho = foco && (foco.getAttribute('data-c') || foco.getAttribute('data-titulo') || foco.getAttribute('data-b'));
-    form.innerHTML = blocoCVAntigo() + partes();
+    form.innerHTML = (PAGO ? '' : blocoCVAntigo()) + partes();
     window.scrollTo(0, y);
     if (focoCaminho) { var el = form.querySelector('[data-c="' + focoCaminho + '"],[data-titulo="' + focoCaminho + '"],[data-b="' + focoCaminho + '"]'); if (el) el.focus(); }
-    if (S.exemplo) form.insertAdjacentHTML('afterbegin', '<div class="aviso-exemplo">Os dados abaixo são de exemplo. <button type="button" class="mini-btn" id="limpar-exemplo">Apagar o exemplo e começar o meu</button></div>');
+    if (S.exemplo && !PAGO) form.insertAdjacentHTML('afterbegin', '<div class="aviso-exemplo">Os dados abaixo são de exemplo. <button type="button" class="mini-btn" id="limpar-exemplo">Apagar o exemplo e começar o meu</button></div>');
   }
   function mudou(remontar) { salvar(); if (remontar) montar(); desenhar(); }
   function atualizarFinal() { var f = $('parte-baixar'); if (f) f.outerHTML = parteFinal(); }
@@ -499,8 +516,11 @@
     if (b.id === 'tirar-foto') { S.pessoal.foto = ''; return mudou(true); }
     if (b.id === 'limpar-exemplo') { var v = S.visual, d = S.pessoal.departamento; S = novoEstado(false); S.visual = v; S.pessoal.departamento = d; return mudou(true); }
     if (b.id === 'recomecar') { if (confirm('Apagar tudo o que você preencheu e começar de novo?')) { S = novoEstado(false); mudou(true); window.scrollTo(0, 0); } return; }
-    if (b.id === 'pagar' || b.id === 'baixar-topo') { if (b.id === 'baixar-topo') { document.body.setAttribute('data-vista', 'editar'); $('parte-baixar').scrollIntoView({ behavior: 'smooth' }); return; } avisoPagamento(); return; }
+    if (b.id === 'baixar-topo') { if (PAGO) { baixarPDF(); return; } document.body.setAttribute('data-vista', 'editar'); $('parte-baixar').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (b.id === 'pagar') { abrirPagamento(); return; }
+    if (b.id === 'baixar-pdf') { baixarPDF(); return; }
     if (b.id === 'fechar-dialogo') { $('dialogo').close(); return; }
+    if (b.id === 'copiar-pix') { copiarPix(b); return; }
   });
   function trocar(l, i, j) { if (j < 0 || j >= l.length) return; var t = l[i]; l[i] = l[j]; l[j] = t; }
   function alternarTexto(l, x) { var i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); }
@@ -532,6 +552,7 @@
     var dados = new FormData();
     dados.append('arquivo', arq);
     dados.append('departamento', S.pessoal.departamento);
+    if ($('guardar-cv') && $('guardar-cv').checked) dados.append('guardar', '1');
     fetch(CRM + '/api/cv-leitura', { method: 'POST', body: dados })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
@@ -564,17 +585,95 @@
     if (e.dataTransfer.files[0]) enviarAntigo(e.dataTransfer.files[0]);
   });
 
-  function avisoPagamento() {
-    var d = $('dialogo');
-    d.innerHTML = '<h2>Pagamento: próxima etapa</h2><p>Este é o rascunho do montador. Na versão final, este botão abre o pagamento de R$ 67 (Pix ou cartão) e, assim que o pagamento for aprovado, o PDF limpo chega no seu e-mail.</p><button type="button" class="btn" id="fechar-dialogo">Entendi</button>';
+  /* ================= Pagamento (R$ 67) ================= */
+  var espera = null;
+  function abrirPagamento() {
+    var d = $('dialogo'), p = S.pessoal, c = S.contato;
+    if (S.exemplo) { d.innerHTML = '<h2>Falta o seu CV</h2><p>A prévia ainda está com os dados de exemplo. Apague o exemplo e preencha com os seus dados antes de pagar.</p><button type="button" class="btn" id="fechar-dialogo">Voltar</button>'; d.showModal(); return; }
+    d.innerHTML = '<form id="form-pagar" novalidate><h2>Pagar e baixar · R$ 67</h2>' +
+      '<p class="leve">O link para baixar o PDF chega no seu e-mail assim que o pagamento for aprovado. Pode corrigir e baixar de novo durante 30 dias.</p>' +
+      '<label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required value="' + esc(p.nome) + '"></label>' +
+      '<label class="campo"><span>E-mail (o link chega aqui)</span><input name="email" type="email" autocomplete="email" required value="' + esc(c.email) + '"></label>' +
+      '<label class="campo"><span>WhatsApp com DDD</span><input name="whatsapp" type="tel" autocomplete="tel" required value="' + esc(c.telefone) + '"></label>' +
+      '<label class="marcar"><input type="checkbox" name="aceite" required><span>Li a <a href="' + RAIZ + 'privacidade/" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo receber o link e os avisos deste pedido por e-mail e WhatsApp.</span></label>' +
+      '<p class="erro-pagar" id="erro-pagar" role="alert"></p>' +
+      '<div class="dialogo-acoes"><button type="button" class="btn sec" id="fechar-dialogo">Voltar</button><button type="submit" class="btn">Ir para o pagamento</button></div></form>';
     d.showModal();
+  }
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'form-pagar') return;
+    e.preventDefault();
+    var f = e.target, erro = $('erro-pagar'), botao = f.querySelector('[type=submit]');
+    var nome = f.nome.value.trim(), email = f.email.value.trim(), zap = f.whatsapp.value.trim();
+    if (nome.length < 3) { erro.textContent = 'Coloque o seu nome completo.'; f.nome.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro.textContent = 'Confira o e-mail: é para ele que vai o link.'; f.email.focus(); return; }
+    if (zap.replace(/\D/g, '').length < 10) { erro.textContent = 'Coloque o WhatsApp com DDD.'; f.whatsapp.focus(); return; }
+    if (!f.aceite.checked) { erro.textContent = 'Marque a autorização para a gente poder mandar o link.'; f.aceite.focus(); return; }
+    erro.textContent = ''; botao.disabled = true; botao.textContent = 'Abrindo o pagamento…';
+    chamar('pedido', { nome: nome, email: email, whatsapp: zap, aceite: true, cv: S }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro || 'erro');
+      telaPix(r, email);
+    }).catch(function (e) {
+      erro.textContent = e.message && e.message !== 'erro' && e.message.length < 160 ? e.message : 'Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.';
+      botao.disabled = false; botao.textContent = 'Ir para o pagamento';
+    });
+  });
+  function telaPix(r, email) {
+    var d = $('dialogo');
+    var pix = r.pix ? '<div class="pix"><b>Pix · R$ 67</b><p class="leve">Copie o código e pague no app do seu banco. A confirmação é automática.</p>' +
+      '<textarea readonly id="pix-codigo" aria-label="Código Pix copia e cola">' + esc(r.pix.copiaCola) + '</textarea>' +
+      '<button type="button" class="btn" id="copiar-pix">Copiar código Pix</button>' + (r.pix.link ? ' <a class="leve" href="' + esc(r.pix.link) + '" target="_blank" rel="noopener">Ver o QR Code</a>' : '') + '</div>' : '';
+    var cartao = r.cartao ? '<div class="pix"><b>Cartão de crédito</b><p class="leve">Abre a página segura do Mercado Pago.</p><a class="btn sec" href="' + esc(r.cartao) + '" target="_blank" rel="noopener">Pagar com cartão</a></div>' : '';
+    if (!pix && !cartao) { d.innerHTML = '<h2>Pagamento indisponível</h2><p>O pagamento não abriu agora. Seu CV está salvo neste navegador: tente de novo daqui a pouco ou chame a gente no <a href="https://vidabordodeyachts.com.br/whatsapp" target="_blank" rel="noopener">WhatsApp</a>.</p><button type="button" class="btn" id="fechar-dialogo">Voltar</button>'; return; }
+    d.innerHTML = '<h2>Falta só pagar</h2>' + pix + cartao +
+      '<p class="esperando" role="status" aria-live="polite" id="esperando">Esperando a confirmação do pagamento… Assim que cair, o seu CV abre aqui e o link chega em <b>' + esc(email) + '</b>.</p>' +
+      '<div class="dialogo-acoes"><button type="button" class="btn sec" id="fechar-dialogo">Fechar</button></div>';
+    var link = 'baixar/?p=' + r.id + '&t=' + encodeURIComponent(r.token) + (params.get('crm') ? '&crm=' + encodeURIComponent(CRM) : '');
+    clearInterval(espera);
+    espera = setInterval(function () {
+      if (!d.open) { clearInterval(espera); return; }
+      chamar('situacao', { id: r.id, token: r.token }).then(function (s) {
+        if (s.ok && s.pago) { clearInterval(espera); $('esperando').innerHTML = '<b>Pagamento aprovado!</b> Abrindo o seu CV…'; location.href = link; }
+      }).catch(function () {});
+    }, 5000);
+  }
+  function copiarPix(b) {
+    var t = $('pix-codigo'); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(function () { document.execCommand('copy'); })
+      .then(function () { b.textContent = 'Copiado!'; setTimeout(function () { b.textContent = 'Copiar código Pix'; }, 2500); });
+  }
+
+  /* ================= Página de baixar (depois de pago) ================= */
+  function baixarPDF() {
+    var b = $('baixar-pdf');
+    function imprimir() { if (b) { b.disabled = false; b.textContent = 'Baixar o PDF'; } window.print(); }
+    if (!podeEditar) { imprimir(); return; }
+    if (b) { b.disabled = true; b.textContent = 'Preparando…'; }
+    chamar('atualizar', { id: PEDIDO.id, token: PEDIDO.token, cv: S }).then(imprimir, imprimir);
+  }
+  function abrirPago() {
+    var msg = $('msg-pago');
+    function aviso(t) { msg.innerHTML = t; msg.hidden = false; }
+    if (!PEDIDO.id || !PEDIDO.token) { aviso('Link incompleto. Abra o link que chegou no seu e-mail.'); return; }
+    chamar('situacao', { id: PEDIDO.id, token: PEDIDO.token, cv: true }).then(function (r) {
+      if (!r.ok) { aviso(esc(r.erro || 'Não encontramos este pedido.')); return; }
+      if (!r.pago) { aviso('Estamos esperando a confirmação do pagamento. Esta página atualiza sozinha.'); setTimeout(abrirPago, 6000); return; }
+      podeEditar = r.podeEditar;
+      if (!S || !podeEditar) S = r.dados;
+      if (!S) { aviso('O seu CV não está mais guardado. Chame a gente no <a href="https://vidabordodeyachts.com.br/whatsapp">WhatsApp</a>.'); return; }
+      S.exemplo = false;
+      salvar();
+      msg.hidden = true;
+      document.body.classList.add('liberado');
+      if (!podeEditar) document.body.classList.add('sem-edicao');
+      montar(); desenhar();
+    }).catch(function () { aviso('Não conseguimos abrir o seu CV agora. Tente de novo em alguns minutos.'); });
   }
 
   // Prévia: sem botão direito e sem arrastar; impressão bloqueada no CSS.
   moldura.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   moldura.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-  montar();
-  desenhar();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenhar);
+  if (PAGO) abrirPago(); else { montar(); desenhar(); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S) desenhar(); });
 })();

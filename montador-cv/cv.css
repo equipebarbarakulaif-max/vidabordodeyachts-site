@@ -61,7 +61,8 @@
 /* ===== 1. Assinatura: o layout do CV da Bárbara ===== */
 .L-assinatura { grid-template-columns: 268px 1fr; grid-template-areas: "foto nome" "lado principal"; }
 .L-assinatura .cv-foto, .L-assinatura .cv-lado { background: var(--lado-bg); }
-.L-assinatura .cv-foto { padding-top: 34px; }
+.L-assinatura .cv-foto { padding-top: 34px; position: relative; }
+.L-assinatura .cv-foto img, .L-assinatura .cv-foto .sem { position: relative; z-index: 1; } /* a foto fica na frente da faixa */
 .L-assinatura .cv-foto::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 104px; background: var(--painel); }
 .L-assinatura .cv-nome { padding-top: 46px; }
 .L-assinatura .cv-nome::after { content: ""; display: block; height: 1px; margin-top: 16px; background: color-mix(in srgb, var(--tinta) 45%, transparent); }
