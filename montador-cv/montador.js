@@ -185,8 +185,41 @@
       '<div class="cv-principal">' + principal + '</div></div>';
   }
 
+  /* Proteção da prévia: só fica nítida a parte que a pessoa está preenchendo. O resto fica borrado e,
+     por baixo do borrão, com as letras embaralhadas (quem tirar o borrão só vê texto sem sentido).
+     Nome, cargo, foto, títulos e cores ficam sempre à vista para ela julgar o modelo. */
+  var NITIDAS = { 3: ['resumo', 'contato'], 4: ['procura'], 5: ['contato'], 6: ['dados', 'vistos', 'idiomas'], 7: ['certificados'], 8: ['iates'], 9: ['outras', 'iates'], 10: ['habilidades'], 11: ['formacao'], 12: ['referencias'], 13: ['hobbies'] };
+  var parteAtiva = 0;
+  var LETRAS = 'eeeaaoosrinmdtculpvgqbfhjxz';
+  function embaralhar(el) {
+    var semente = 7, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    function prox() { semente = (semente * 9301 + 49297) % 233280; return semente / 233280; }
+    while ((n = w.nextNode())) {
+      n.nodeValue = n.nodeValue.replace(/[A-Za-zÀ-ÿ0-9]/g, function (c) {
+        if (/[0-9]/.test(c)) return String(Math.floor(prox() * 10));
+        var l = LETRAS.charAt(Math.floor(prox() * LETRAS.length));
+        return c === c.toUpperCase() ? l.toUpperCase() : l;
+      });
+    }
+  }
+  function proteger(raiz, nitidas) {
+    if (PAGO) return;
+    raiz.querySelectorAll('.sec, .contato-topo').forEach(function (sec) {
+      var id = sec.classList.contains('contato-topo') ? 'contato' : (sec.className.match(/sec-(\w+)/) || [])[1];
+      if (nitidas.indexOf(id) >= 0) return;
+      sec.classList.add('borrada');
+      Array.prototype.forEach.call(sec.children, function (c) { if (c.tagName !== 'H2') embaralhar(c); });
+    });
+  }
+  document.addEventListener('focusin', function (e) {
+    var parte = e.target.closest && e.target.closest('#form .parte');
+    var n = parte ? Number((parte.id.match(/parte-(\d+)/) || [])[1]) : 0;
+    if (n !== parteAtiva) { parteAtiva = n; if (S) desenharCV(); }
+  });
+
   var moldura = $('moldura'), escala = $('escala'), cvBox = $('cv');
-  function desenhar() {
+  function desenhar() { desenharCV(); miniaturas(); }
+  function desenharCV() {
     cvBox.innerHTML = htmlCV(S.visual);
     var cv = cvBox.firstChild;
     cv.style.minHeight = A4 + 'px';
@@ -197,14 +230,91 @@
     for (var i = 1; i < paginas; i++) q += '<div class="quebra" style="top:' + (i * A4) + 'px"><span>página ' + (i + 1) + '</span></div>';
     $('quebras').innerHTML = q;
     $('paginas').textContent = paginas + (paginas > 1 ? ' páginas' : ' página');
+    proteger(cv, NITIDAS[parteAtiva] || []);
     ajustarEscala();
-    miniaturas();
+    if (!PAGO) virarImagem(cv, paginas);
   }
+
+  /* Prévia como imagem: o CV (já borrado e embaralhado), a marca d'água e as quebras de página viram uma imagem
+     em resolução baixa. Depois disso o CV sai da página: não sobra texto para copiar nem camada para apagar.
+     Se o navegador não conseguir (algum muito antigo), a prévia fica como antes, com a marca por cima. */
+  var cssCV = null, fontesCSS = {}, giro = 0;
+  var RESOLUCAO = 0.75; // 75% do tamanho real: lê bem na tela, sai borrado se imprimir ou ampliar
+  function paraDataURL(url) {
+    return fetch(url).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (ok) { var l = new FileReader(); l.onload = function () { ok(l.result); }; l.readAsDataURL(b); });
+    });
+  }
+  function textoCSS() {
+    if (cssCV) return Promise.resolve(cssCV);
+    var href = document.querySelector('link[href$="cv.css"]').href;
+    return fetch(href).then(function (r) { return r.text(); }).then(function (t) { cssCV = t; return t; });
+  }
+  // As letras do Google Fonts dentro da imagem (só a família usada no modelo, partes latin e latin-ext).
+  function fontesDe(v) {
+    var fon = achar(M.fontes, v.fonte);
+    var familias = (fon.ft + ',' + fon.fx).split(',').map(function (x) { return x.trim().replace(/"/g, ''); });
+    var chave = fon.id;
+    if (fontesCSS[chave]) return fontesCSS[chave];
+    var link = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+    fontesCSS[chave] = (link ? fetch(link.href).then(function (r) { return r.text(); }) : Promise.resolve(''))
+      .then(function (css) {
+        var blocos = css.split('/* ').filter(function (b) { return /^latin(-ext)? \*\//.test(b); }).map(function (b) { return b.replace(/^[^*]*\*\//, ''); })
+          .filter(function (b) { var m = b.match(/font-family:\s*'([^']+)'/); return m && familias.indexOf(m[1]) >= 0; });
+        return Promise.all(blocos.map(function (b) {
+          var m = b.match(/url\(([^)]+)\)/);
+          return m ? paraDataURL(m[1]).then(function (d) { return b.replace(m[1], d); }) : b;
+        }));
+      })
+      .then(function (l) { return l.join('\n'); })
+      .catch(function () { return ''; });
+    return fontesCSS[chave];
+  }
+  function virarImagem(cv, paginas) {
+    var meu = ++giro;
+    var largura = 794, altura = paginas * A4;
+    var xs = new XMLSerializer(), html = xs.serializeToString(cv); // XHTML: o SVG não aceita HTML solto
+    var marca = '';
+    for (var y = 0; y < altura + 190; y += 190) for (var x = -150; x < largura + 150; x += 300)
+      marca += '<span style="left:' + (x + (y / 190 % 2 ? 150 : 0)) + 'px;top:' + y + 'px">VIDA A BORDO · PRÉVIA</span>';
+    var quebras = Array.prototype.map.call($('quebras').children, function (q) { return xs.serializeToString(q); }).join('');
+    Promise.all([textoCSS(), fontesDe(S.visual)]).then(function (r) {
+      if (meu !== giro) return;
+      var estilo = r[1] + '\n' + r[0] +
+        '\n.quebra{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(186,162,140,.9);z-index:2}' +
+        '.quebra span{position:absolute;right:8px;top:-22px;font:700 12px Arial;color:#8a6d4f;background:#fff;padding:1px 6px;border-radius:4px}' +
+        '.marca{position:absolute;inset:0;z-index:3;overflow:hidden}' +
+        '.marca span{position:absolute;width:300px;text-align:center;transform:rotate(-30deg);font:700 22px Arial,sans-serif;color:rgba(128,138,150,.38);white-space:nowrap}';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + largura + '" height="' + altura + '"><foreignObject width="100%" height="100%">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + largura + 'px;height:' + altura + 'px;background:#fff"><style>' + estilo.replace(/<\/style/gi, '') + '</style>' +
+        html + quebras + '<div class="marca">' + marca + '</div></div></foreignObject></svg>';
+      var xhtml = new XMLSerializer().serializeToString(new DOMParser().parseFromString(svg, 'image/svg+xml'));
+      if (/parsererror/.test(xhtml)) throw new Error('svg');
+      var img = new Image();
+      img.onload = function () {
+        if (meu !== giro) return;
+        var tela = document.createElement('canvas');
+        tela.width = Math.round(largura * RESOLUCAO); tela.height = Math.round(altura * RESOLUCAO);
+        var ctx = tela.getContext('2d');
+        ctx.drawImage(img, 0, 0, tela.width, tela.height);
+        try { tela.toDataURL(); } catch (e) { return; } // navegador não deixou: fica a prévia de antes
+        var alvo = $('previa-img');
+        if (!alvo) { alvo = document.createElement('canvas'); alvo.id = 'previa-img'; alvo.className = 'previa-img'; alvo.setAttribute('role', 'img'); alvo.setAttribute('aria-label', 'Prévia do currículo com a marca Vida a Bordo'); moldura.appendChild(alvo); }
+        alvo.width = tela.width; alvo.height = tela.height;
+        alvo.getContext('2d').drawImage(tela, 0, 0);
+        moldura.classList.add('em-imagem');
+        cvBox.innerHTML = ''; // o CV sai da página: só a imagem fica
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xhtml);
+    }).catch(function () { /* fica a prévia de antes */ });
+  }
+  var alturaCV = A4;
   function ajustarEscala() {
-    var cv = cvBox.firstChild; if (!cv || !moldura.clientWidth) return;
+    var cv = cvBox.firstChild; if (cv) alturaCV = cv.offsetHeight;
+    if (!moldura.clientWidth) return;
     var k = moldura.clientWidth / 794;
     escala.style.transform = 'scale(' + k + ')';
-    moldura.style.height = (cv.offsetHeight * k) + 'px';
+    moldura.style.height = (alturaCV * k) + 'px';
   }
   window.addEventListener('resize', ajustarEscala);
   var tMini;
@@ -215,6 +325,7 @@
         var v = clonar(S.visual), m = el.getAttribute('data-mini').split('|');
         v.layout = m[0]; v.fonte = m[1];
         el.innerHTML = htmlCV(v);
+        proteger(el, []);
       });
     }, 80);
   }

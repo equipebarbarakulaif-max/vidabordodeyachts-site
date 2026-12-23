@@ -123,3 +123,7 @@
 
 .cv-foto { grid-area: foto; } .cv-nome { grid-area: nome; } .cv-lado { grid-area: lado; } .cv-principal { grid-area: principal; }
 .cv .exp-meta { color: var(--suave); font-size: calc(9.5px * var(--esc)); margin-top: 1px; font-style: italic; }
+
+/* Prévia protegida: só a parte que a pessoa está preenchendo fica nítida (o texto borrado também vem embaralhado). */
+.cv .borrada > :not(h2) { filter: blur(3.2px); opacity: .85; }
+.cv .contato-topo.borrada { filter: blur(3.2px); }

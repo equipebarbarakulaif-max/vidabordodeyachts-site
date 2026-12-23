@@ -246,3 +246,8 @@ p.dica::before { content: "⚓"; position: absolute; left: 13px; top: 8px; color
   body.modo-pago .cv { width: 210mm; min-height: calc(var(--paginas, 1) * 296mm) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .marcar a { display: inline; }
+
+/* Prévia em imagem (marca e borrões dentro da imagem) */
+.previa-img { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.moldura.em-imagem .previa-img { display: block; }
+.moldura.em-imagem .escala { visibility: hidden; }
