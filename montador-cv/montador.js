@@ -685,7 +685,7 @@
       var img = new Image();
       img.onerror = function () {
         falhou(/heic|heif/i.test(arq.type + arq.name)
-          ? 'Essa foto está no formato do iPhone (HEIC), que este navegador não abre. Abra o criador pelo Safari, ou tire um print da foto e envie o print.'
+          ? 'Essa foto está no formato do iPhone (HEIC), que este navegador não abre. Envie a foto direto pelo celular, ou tire um print dela e envie o print.'
           : 'Não conseguimos abrir essa foto. Escolha uma foto em JPG ou PNG.');
       };
       img.onload = function () {
