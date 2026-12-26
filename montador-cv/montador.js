@@ -182,7 +182,7 @@
       if (lay.lado && (S.areas[id] || M.secoes[id].area) === 'lado') lado += bloco; else principal += bloco;
     });
     var p = S.pessoal;
-    var foto = p.foto ? '<img src="' + p.foto + '" alt="">' : '<span class="sem"></span>';
+    var foto = p.foto ? '<img src="' + p.foto + '" alt="' + esc('Foto de ' + (p.nome || 'quem fez o CV')) + '">' : '<span class="sem"></span>';
     var cargo = [p.cargo, p.cargo2].filter(Boolean).map(esc).join(' / ');
     var topo = (contatoTopo && S.ocultas.indexOf('contato') < 0) ? '<ul class="contato-topo">' + contatoLinhas() + '</ul>' : '';
     var cls = 'cv L-' + lay.id + ' foto-' + v.foto + (v.titMaiusc ? ' tit-maiusc' : '') + (v.nomeMaiusc ? ' nome-maiusc' : '');
@@ -444,6 +444,23 @@
       '<section class="parte sub"><h3>Cores</h3><p class="leve">Escolha a cor da página e depois o destaque. A prévia muda na hora.</p>' + pal + dests + ajustes + '</section>';
   }
 
+  /* Foto: bloco grande no começo de "Sobre você", com prévia, instrução e aviso de erro.
+     O botão é um <label> ligado ao <input type=file> escondido (dá para usar com Tab + Enter/Espaço). */
+  function campoFoto() {
+    var f = S.pessoal.foto, semFoto = S.visual.foto === 'nenhuma';
+    return '<div class="foto-bloco' + (f ? ' tem' : '') + '" id="bloco-foto">' +
+      '<div class="foto-previa">' + (f ? '<img src="' + f + '" alt="A foto que vai no seu CV">' : '<span class="foto-vazia" aria-hidden="true"></span>') + '</div>' +
+      '<div class="foto-texto"><h3 id="foto-titulo">Sua foto ' + (f ? '<span class="ok-foto">✓ colocada</span>' : '<span class="falta-foto">(todo CV de Yacht tem foto)</span>') + '</h3>' +
+      '<p class="leve">Foto de rosto, de frente e sorrindo, com os ombros à mostra. Fundo claro ou uma marina com barcos, boa luz, cabelo arrumado e roupa clara ou uniforme. Sem óculos escuros, boné ou outras pessoas na foto.</p>' +
+      '<input type="file" id="foto" class="sr" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" aria-describedby="foto-status">' +
+      '<div class="foto-acoes"><label for="foto" class="btn" id="btn-foto">' + (f ? 'Trocar a minha foto' : 'Escolher a minha foto') + '</label>' +
+      (f ? '<button type="button" class="mini-btn perigo" id="tirar-foto">Tirar a foto</button>' : '') + '</div>' +
+      '<p class="foto-status" id="foto-status" role="status" aria-live="polite">' +
+      (semFoto && !f ? 'Você escolheu o modelo <b>Sem foto</b> em "Mais ajustes". Se quiser a foto, escolha Redonda, Cantos suaves ou Quadrada lá.' : '') + '</p>' +
+      '</div></div>';
+  }
+  function statusFoto(txt, tipo) { var s = $('foto-status'); if (s) { s.innerHTML = txt; s.className = 'foto-status ' + (tipo || ''); } }
+
   function partes() {
     nId = 0;
     var p = 'pessoal.', h = '';
@@ -452,15 +469,13 @@
       var on = S.pessoal.departamento === k;
       return '<button type="button" class="area' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-dep="' + k + '">' + M.departamentos[k].nome + '</button>';
     }).join('') + '</div><p class="leve">Os cargos, certificados e habilidades sugeridos abaixo seguem a sua área.</p>');
-    h += secao(3, 'Sobre você', dica('sobre') +
+    h += secao(3, 'Sobre você', dica('sobre') + campoFoto() +
       campo('Nome completo', p + 'nome', { auto: 'name', ph: 'Nome e sobrenome' }) +
       '<div class="dupla">' + campo('Cargo', p + 'cargo', { lista: dep().cargos, ph: 'Ex.: ' + dep().cargos[1] }) + campo('Segundo cargo', p + 'cargo2', { lista: dep().cargos, opcional: true }) + '</div>' +
       campo('Onde você está (cidade, país)', p + 'local', { ph: 'Ex.: Antibes, France' }) +
       '<div class="dupla">' + escolha('Disponível', p + 'disp', M.disponibilidade.concat([['date', 'A partir de uma data']])) +
       (S.pessoal.disp === 'date' ? campo('A partir de', p + 'dispData', { ph: 'Ex.: 1 March 2027' }) : '') + '</div>' +
-      campo('Resumo', p + 'resumo', { area: true, max: 500, ph: 'Duas ou três linhas: sua experiência, tamanho dos barcos e o que você oferece a bordo.' }) +
-      '<div class="campo"><label for="foto">Foto <i>(cabeça e ombros, bem arrumada ou de uniforme)</i></label><input type="file" id="foto" accept="image/*">' +
-      (S.pessoal.foto ? '<div class="foto-atual"><img src="' + S.pessoal.foto + '" alt="Sua foto atual"><button type="button" class="mini-btn perigo" id="tirar-foto">Tirar a foto</button></div>' : '') + '</div>');
+      campo('Resumo', p + 'resumo', { area: true, max: 500, ph: 'Duas ou três linhas: sua experiência, tamanho dos barcos e o que você oferece a bordo.' }));
     h += secao(4, 'O que você procura', dica('procura') + campo('Cargo que você quer agora', 'procura.cargo', { lista: dep().cargos }) +
       '<div class="dupla">' + escolha('Tamanho do Yacht', 'procura.tamanho', M.tamanhos) + escolha('Privado ou charter', 'procura.uso', M.usos, { branco: 'Não mostrar' }) + '</div>' +
       '<div class="campo-rot">Tipo de contrato</div>' + chips(M.contratos, 'contrato', S.procura.contratos) +
@@ -538,7 +553,7 @@
     if (S.exemplo) f.push('Ainda tem dados do exemplo (Sofia Almeida). Troque pelos seus.');
     if (!S.pessoal.nome) f.push('Falta o seu nome.');
     if (!S.contato.email && !S.contato.telefone) f.push('Falta um contato (WhatsApp ou e-mail).');
-    if (!S.pessoal.foto && S.visual.foto !== 'nenhuma') f.push('Falta a foto. CV de Yacht tem foto.');
+    if (!S.pessoal.foto && S.visual.foto !== 'nenhuma') f.push('<b>Falta a sua foto.</b> CV de Yacht tem foto. <a href="#bloco-foto">Colocar a foto</a> (na parte 3, Sobre você).');
     var c = S.certificados.map(function (x) { return x.nome.toLowerCase(); }).join(' ');
     if (c.indexOf('stcw') < 0) f.push('Não vi o STCW nos certificados. Se já tem, coloque.');
     if (c.indexOf('eng1') < 0 && c.indexOf('eng 1') < 0) f.push('Não vi o ENG1 nos certificados. Se já tem, coloque.');
@@ -644,10 +659,12 @@
     if ((a = b.getAttribute('data-vista')) !== null) { document.body.setAttribute('data-vista', a); document.querySelectorAll('[data-vista]').forEach(function (x) { if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x.getAttribute('data-vista') === a); }); ajustarEscala(); window.scrollTo(0, $('vistas').offsetTop); return; }
     if (b.id === 'ver-todos') { verTodos = !verTodos; return mudou(true); }
     if (b.id === 'tirar-foto') { S.pessoal.foto = ''; return mudou(true); }
-    if (b.id === 'limpar-exemplo') { var v = S.visual, d = S.pessoal.departamento; S = novoEstado(false); S.visual = v; S.pessoal.departamento = d; return mudou(true); }
+    if (b.id === 'limpar-exemplo') { var v = S.visual, d = S.pessoal.departamento, ft = S.pessoal.foto; S = novoEstado(false); S.visual = v; S.pessoal.departamento = d; S.pessoal.foto = ft; return mudou(true); }
     if (b.id === 'recomecar') { if (confirm('Apagar tudo o que você preencheu e começar de novo?')) { S = novoEstado(false); mudou(true); window.scrollTo(0, 0); } return; }
     if (b.id === 'baixar-topo') { if (PAGO) { baixarPDF(); return; } document.body.setAttribute('data-vista', 'editar'); $('parte-baixar').scrollIntoView({ behavior: 'smooth' }); return; }
     if (b.id === 'pagar') { abrirPagamento(); return; }
+    if (b.id === 'seguir-sem-foto') { abrirPagamento(true); return; }
+    if (b.id === 'ir-para-foto') { $('dialogo').close(); document.body.setAttribute('data-vista', 'editar'); $('bloco-foto').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('foto').focus(); return; }
     if (b.id === 'baixar-pdf') { baixarPDF(); return; }
     if (b.id === 'fechar-dialogo') { $('dialogo').close(); return; }
     if (b.id === 'copiar-pix') { copiarPix(b); return; }
@@ -657,15 +674,29 @@
 
   // Foto: corta em quadrado e reduz para 500 px antes de guardar.
   function carregarFoto(arq) {
+    var entrada = $('foto');
+    function falhou(txt) { statusFoto(txt, 'erro'); if (entrada) entrada.value = ''; }
+    if (arq.type && !/^image\//.test(arq.type)) return falhou('Esse arquivo não é uma foto. Escolha uma foto em JPG ou PNG.');
+    if (arq.size > 25 * 1024 * 1024) return falhou('Essa foto é grande demais (mais de 25 MB). Mande uma versão menor ou tire um print dela.');
+    statusFoto('Carregando a sua foto…', 'lendo');
     var leitor = new FileReader();
+    leitor.onerror = function () { falhou('Não conseguimos abrir essa foto. Tente de novo ou escolha outra.'); };
     leitor.onload = function () {
       var img = new Image();
+      img.onerror = function () {
+        falhou(/heic|heif/i.test(arq.type + arq.name)
+          ? 'Essa foto está no formato do iPhone (HEIC), que este navegador não abre. Envie a foto direto pelo celular, ou tire um print dela e envie o print.'
+          : 'Não conseguimos abrir essa foto. Escolha uma foto em JPG ou PNG.');
+      };
       img.onload = function () {
         var lado = Math.min(img.width, img.height), c = document.createElement('canvas');
         c.width = c.height = 500;
         c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 500, 500);
         S.pessoal.foto = c.toDataURL('image/jpeg', 0.85);
+        if (S.visual.foto === 'nenhuma') S.visual.foto = 'circulo'; // colocou foto: ela aparece no CV
         mudou(true);
+        statusFoto('Pronto! A sua foto já está no CV. Confira na prévia.', 'ok');
+        var b = $('btn-foto'); if (b) b.focus();
       };
       img.src = leitor.result;
     };
@@ -700,7 +731,7 @@
     ['vistos', 'idiomas', 'certificados', 'iates', 'trabalhos', 'habilidades', 'formacao', 'referencias'].forEach(function (k) { if (Array.isArray(cv[k])) base[k] = cv[k].map(function (x) { return typeof x === 'object' ? Object.assign(clonar(NOVO[k] || {}), x) : x; }); });
     base.hobbies = cv.hobbies || ''; base.outrasHab = cv.outrasHab || '';
     base.referenciasPedido = !base.referencias.length;
-    base.pessoal.foto = S.exemplo ? '' : foto;
+    base.pessoal.foto = foto; // a foto que a pessoa já colocou continua (o exemplo não tem foto)
     if (!base.pessoal.departamento || !M.departamentos[base.pessoal.departamento]) base.pessoal.departamento = S.pessoal.departamento;
     var visual = S.visual, ordem = S.ordem, ocultas = S.ocultas, titulos = S.titulos, areas = S.areas, juntar = S.juntar;
     S = base; S.exemplo = false; S.visual = visual; S.ordem = ordem; S.ocultas = ocultas; S.titulos = titulos; S.areas = areas; S.juntar = juntar;
@@ -721,9 +752,16 @@
   var PRECO = TESTE_GRATIS ? '<s>R$ 67</s> R$ 0' : 'R$ 67';
   if (TESTE_GRATIS) document.querySelectorAll('[data-preco]').forEach(function (el) { el.innerHTML = el.getAttribute('data-preco') + PRECO; });
   var espera = null;
-  function abrirPagamento() {
+  function abrirPagamento(semFotoOk) {
     var d = $('dialogo'), p = S.pessoal, c = S.contato;
     if (S.exemplo) { d.innerHTML = '<h2>Falta o seu CV</h2><p>A prévia ainda está com os dados de exemplo. Apague o exemplo e preencha com os seus dados antes de pagar.</p><button type="button" class="btn" id="fechar-dialogo">Voltar</button>'; d.showModal(); return; }
+    if (!p.foto && S.visual.foto !== 'nenhuma' && !semFotoOk) {
+      d.innerHTML = '<h2>O seu CV está sem foto</h2><p>Nos Yachts, o capitão e a agência olham a foto primeiro. CV sem foto costuma ser deixado de lado.</p>' +
+        '<p class="leve">Coloque uma foto de rosto, de frente e sorrindo, com fundo claro ou numa marina com barcos. Leva um minuto.</p>' +
+        '<div class="dialogo-acoes"><button type="button" class="btn sec" id="seguir-sem-foto">Continuar sem foto</button><button type="button" class="btn" id="ir-para-foto">Colocar a minha foto</button></div>';
+      if (d.open) d.close(); d.showModal(); $('ir-para-foto').focus(); return;
+    }
+    if (d.open) d.close();
     d.innerHTML = '<form id="form-pagar" novalidate><h2>' + (TESTE_GRATIS ? 'Baixar o meu CV · ' : 'Pagar e baixar · ') + PRECO + '</h2>' +
       '<p class="leve">' + (TESTE_GRATIS ? 'O seu CV abre na hora e o link para baixar também chega no seu e-mail.' : 'O link para baixar o PDF chega no seu e-mail assim que o pagamento for aprovado.') + ' Pode corrigir e baixar de novo durante 30 dias.</p>' +
       '<label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required value="' + esc(p.nome) + '"></label>' +
