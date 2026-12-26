@@ -254,3 +254,23 @@ p.dica::before { content: "⚓"; position: absolute; left: 13px; top: 8px; color
 .proximo { margin-top: 16px; background: #fff; border: 1.5px solid var(--areia, #BAA28C); border-radius: 14px; padding: 16px; } .proximo p { margin: 6px 0 12px; }
 .grade-paletas.versoes { margin-bottom: 6px; } .dica-escuro { margin: 10px 2px 0; font-size: 13px; }
 .preco s, .btn-baixar s, .sobrelinha s, .dialogo h2 s { opacity: .6; font-weight: 500; margin-right: 2px; }
+
+/* Foto: bloco bem à vista no começo de "Sobre você" */
+.foto-bloco { display: flex; gap: 16px; align-items: flex-start; border: 2px dashed var(--azul); background: #eef8fb; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+.foto-bloco.tem { border-style: solid; border-color: #a9dcbc; background: #f2faf5; }
+.foto-previa img, .foto-vazia { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; flex: none; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,36,69,.15); }
+.foto-vazia { background: #d5e6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237f9aa8'%3E%3Ccircle cx='12' cy='9' r='4.2'/%3E%3Cpath d='M3.5 21c.8-4.4 4.2-6.8 8.5-6.8s7.7 2.4 8.5 6.8z'/%3E%3C/svg%3E") center/70% no-repeat; }
+.foto-texto { flex: 1; min-width: 0; }
+.foto-texto h3 { margin: 0 0 4px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--navy); }
+.foto-texto .leve { margin: 0 0 10px; font-size: 13.5px; }
+.falta-foto { color: #a35a00; font-weight: 600; font-size: 13px; }
+.ok-foto { color: #1d7a45; font-weight: 700; font-size: 13px; }
+.foto-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.foto-acoes label.btn { display: inline-block; background: var(--azul); }
+#foto:focus-visible + .foto-acoes label.btn { outline: 3px solid var(--navy); outline-offset: 2px; }
+.foto-status { margin: 8px 0 0; font-size: 13.5px; font-weight: 600; min-height: 0; }
+.foto-status:empty { display: none; }
+.foto-status.erro { color: var(--perigo); }
+.foto-status.ok { color: #1d7a45; }
+.foto-status.lendo { color: var(--azul); }
+@media (max-width: 520px) { .foto-bloco { flex-direction: column; align-items: center; text-align: center; } .foto-acoes { justify-content: center; } }
