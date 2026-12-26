@@ -451,7 +451,7 @@
     return '<div class="foto-bloco' + (f ? ' tem' : '') + '" id="bloco-foto">' +
       '<div class="foto-previa">' + (f ? '<img src="' + f + '" alt="A foto que vai no seu CV">' : '<span class="foto-vazia" aria-hidden="true"></span>') + '</div>' +
       '<div class="foto-texto"><h3 id="foto-titulo">Sua foto ' + (f ? '<span class="ok-foto">✓ colocada</span>' : '<span class="falta-foto">(todo CV de Yacht tem foto)</span>') + '</h3>' +
-      '<p class="leve">Foto de rosto, de frente e sorrindo, com os ombros à mostra. Fundo claro, boa luz, cabelo arrumado e roupa clara ou uniforme. Sem óculos escuros, boné ou outras pessoas na foto.</p>' +
+      '<p class="leve">Foto de rosto, de frente e sorrindo, com os ombros à mostra. Fundo claro ou uma marina com barcos, boa luz, cabelo arrumado e roupa clara ou uniforme. Sem óculos escuros, boné ou outras pessoas na foto.</p>' +
       '<input type="file" id="foto" class="sr" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" aria-describedby="foto-status">' +
       '<div class="foto-acoes"><label for="foto" class="btn" id="btn-foto">' + (f ? 'Trocar a minha foto' : 'Escolher a minha foto') + '</label>' +
       (f ? '<button type="button" class="mini-btn perigo" id="tirar-foto">Tirar a foto</button>' : '') + '</div>' +
@@ -757,7 +757,7 @@
     if (S.exemplo) { d.innerHTML = '<h2>Falta o seu CV</h2><p>A prévia ainda está com os dados de exemplo. Apague o exemplo e preencha com os seus dados antes de pagar.</p><button type="button" class="btn" id="fechar-dialogo">Voltar</button>'; d.showModal(); return; }
     if (!p.foto && S.visual.foto !== 'nenhuma' && !semFotoOk) {
       d.innerHTML = '<h2>O seu CV está sem foto</h2><p>Nos Yachts, o capitão e a agência olham a foto primeiro. CV sem foto costuma ser deixado de lado.</p>' +
-        '<p class="leve">Coloque uma foto de rosto, de frente e sorrindo, com fundo claro. Leva um minuto.</p>' +
+        '<p class="leve">Coloque uma foto de rosto, de frente e sorrindo, com fundo claro ou numa marina com barcos. Leva um minuto.</p>' +
         '<div class="dialogo-acoes"><button type="button" class="btn sec" id="seguir-sem-foto">Continuar sem foto</button><button type="button" class="btn" id="ir-para-foto">Colocar a minha foto</button></div>';
       if (d.open) d.close(); d.showModal(); $('ir-para-foto').focus(); return;
     }
